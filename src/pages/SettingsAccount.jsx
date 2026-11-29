@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { useAuth } from '../context/AuthContext'
-import { deleteAccountAndData } from '../lib/deleteAccount'
+import { deleteAccountAndData, usesPassword } from '../lib/deleteAccount'
 import SubPage from '../components/SubPage'
 import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
@@ -15,23 +15,34 @@ export default function SettingsAccount() {
   const [password, setPassword] = useState('')
   const [deleteError, setDeleteError] = useState('')
   const [deleting, setDeleting] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+  const withPassword = usesPassword(user)
 
   async function handleDelete(e) {
     e.preventDefault()
-    if (!password) return
+    if (withPassword && !password) return
     setDeleteError('')
-    setDeleting(true)
+    setConfirming(true)
     try {
       await deleteAccountAndData(user, password, {
+        // the big animation only starts once the identity is confirmed
+        onConfirmed: () => setDeleting(true),
         beforeAuthDelete: () => new Promise((resolve) => setTimeout(resolve, 4400)),
       })
     } catch (err) {
       if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
-        setDeleteError('Falsches Passwort.')
+        setDeleteError(withPassword ? 'Falsches Passwort.' : 'Bestätigung fehlgeschlagen. Versuch es nochmal.')
+      } else if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') {
+        setDeleteError('Google-Fenster geschlossen. Es wurde nichts gelöscht.')
+      } else if (err.code === 'auth/popup-blocked') {
+        setDeleteError('Dein Browser hat das Google-Fenster blockiert. Erlaube Pop-ups und versuch es nochmal.')
+      } else if (err.code === 'auth/user-mismatch') {
+        setDeleteError('Das war ein anderes Google-Konto. Nimm das Konto, mit dem du angemeldet bist.')
       } else {
         setDeleteError('Löschen fehlgeschlagen. Versuch es nochmal.')
       }
       setDeleting(false)
+      setConfirming(false)
     }
   }
 
@@ -61,26 +72,29 @@ export default function SettingsAccount() {
         </Card>
         </div>
 
-      <Sheet open={deleteOpen} onClose={() => !deleting && setDeleteOpen(false)} title="Account wirklich löschen?">
+      <Sheet open={deleteOpen} onClose={() => !confirming && setDeleteOpen(false)} title="Account wirklich löschen?">
         <p className="mb-5 text-sm text-[var(--color-ink-dim)]">
-          Das kann nicht rückgängig gemacht werden. Gib dein Passwort ein, um endgültig zu löschen.
+          Das kann nicht rückgängig gemacht werden.{' '}
+          {withPassword ? 'Gib dein Passwort ein, um endgültig zu löschen.' : 'Bestätige zum Löschen kurz mit deinem Google-Konto.'}
         </p>
         <form onSubmit={handleDelete} className="flex flex-col gap-4">
-          <Input
-            type="password"
-            autoFocus
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Dein Passwort"
-          />
+          {withPassword && (
+            <Input
+              type="password"
+              autoFocus
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Dein Passwort"
+            />
+          )}
           {deleteError && <p className="text-sm text-[#ff6b81]">{deleteError}</p>}
           <div className="flex gap-3">
-            <Button variant="secondary" type="button" onClick={() => setDeleteOpen(false)} disabled={deleting} className="flex-1">
+            <Button variant="secondary" type="button" onClick={() => setDeleteOpen(false)} disabled={confirming} className="flex-1">
               Abbrechen
             </Button>
-            <Button type="submit" disabled={deleting} className="flex-1" style={{ background: '#ff6b81', color: '#0a0a0f' }}>
-              {deleting ? 'Löscht…' : 'Endgültig löschen'}
+            <Button type="submit" disabled={confirming} className="flex-1" style={{ background: '#ff6b81', color: '#0a0a0f' }}>
+              {deleting ? 'Löscht…' : confirming ? 'Prüft…' : 'Endgültig löschen'}
             </Button>
           </div>
         </form>

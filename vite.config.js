@@ -22,6 +22,8 @@ export default defineConfig({
       // full-page navigation — including a window.location.href to /api/ics or /api/cron-notify —
       // and serves the cached index.html instead of letting the request reach the real function.
       workbox: {
+        // the German letters live in the two latin files; keep them available offline
+        globPatterns: ['**/*.{js,css,html}', '**/inter-latin*-wght-normal*.woff2'],
         navigateFallbackDenylist: [/^\/api\//],
       },
       manifest: {

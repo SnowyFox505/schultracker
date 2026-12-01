@@ -1,6 +1,15 @@
 // Newest first. Add an entry (and bump package.json's version) with every production deploy.
 export const CHANGELOG = [
   {
+    version: '4.13.0',
+    date: '01.12.2026',
+    title: 'Neue Leiste im Glas-Look',
+    items: [
+      'Die Leiste unten auf dem Handy schwebt jetzt als Glas-Leiste über dem Inhalt',
+      'Gedrückt halten und ziehen: die Blase folgt deinem Finger und rastet beim Loslassen ein',
+    ],
+  },
+  {
     version: '4.12.0',
     date: '28.11.2026',
     title: 'Design-Update',

@@ -1,45 +1,143 @@
-import { NavLink } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, useVelocity } from 'framer-motion'
 import { NAV_ITEMS } from '../lib/navItems'
 
+const ITEMS = NAV_ITEMS.filter((item) => item.to !== '/bubble' && item.to !== '/projekte')
+const LAST = ITEMS.length - 1
+
+const clamp = (v, min, max) => Math.min(max, Math.max(min, v))
+
+function indexForPath(path) {
+  return ITEMS.findIndex((item) => (item.to === '/' ? path === '/' : path.startsWith(item.to)))
+}
+
+// Floating glass bar. The bubble marks the current page and can be dragged:
+// it follows the finger, stretches with its speed and snaps in on release.
 export default function BottomNav() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const reduceMotion = useReducedMotion()
+  const active = indexForPath(location.pathname)
+
+  const trackRef = useRef(null)
+  const pointerId = useRef(null)
+  const wasHidden = useRef(active < 0)
+  const [hover, setHover] = useState(null) // item under the finger while pressing
+
+  // bubble position in item widths (0 = first item)
+  const target = useMotionValue(Math.max(active, 0))
+  const position = useSpring(target, { stiffness: 520, damping: 40, mass: 0.8 })
+  const lift = useSpring(1, { stiffness: 480, damping: 26 })
+  const speed = useVelocity(position)
+  const x = useTransform(position, (v) => `${v * 100}%`)
+  const stretch = useTransform(speed, (v) => (reduceMotion ? 0 : Math.min(Math.abs(v) / 32, 0.28)))
+  const scaleX = useTransform([lift, stretch], ([l, s]) => l * (1 + s))
+  const scaleY = useTransform([lift, stretch], ([l, s]) => l * (1 - s * 0.45))
+
+  useEffect(() => {
+    if (pointerId.current !== null) return
+    if (active < 0) {
+      wasHidden.current = true
+      return
+    }
+    target.set(active)
+    if (wasHidden.current || reduceMotion) position.jump(active)
+    wasHidden.current = false
+  }, [active, reduceMotion, target, position])
+
+  function follow(clientX) {
+    const rect = trackRef.current.getBoundingClientRect()
+    const raw = (clientX - rect.left) / (rect.width / ITEMS.length) - 0.5
+    target.set(clamp(raw, -0.12, LAST + 0.12))
+    const index = clamp(Math.round(raw), 0, LAST)
+    setHover(index)
+    return index
+  }
+
+  function handlePointerDown(e) {
+    if (pointerId.current !== null || e.button !== 0) return
+    pointerId.current = e.pointerId
+    e.currentTarget.setPointerCapture(e.pointerId)
+    // no bubble on screen yet: appear under the finger instead of flying in
+    const index = follow(e.clientX)
+    if (active < 0) position.jump(index)
+    if (!reduceMotion) lift.set(1.16)
+  }
+
+  function handlePointerMove(e) {
+    if (e.pointerId === pointerId.current) follow(e.clientX)
+  }
+
+  function release(index) {
+    pointerId.current = null
+    setHover(null)
+    lift.set(1)
+    if (index === null) {
+      target.set(Math.max(active, 0))
+      return
+    }
+    target.set(index)
+    wasHidden.current = false
+    if (index !== active || location.pathname !== ITEMS[index].to) navigate(ITEMS[index].to)
+  }
+
+  function handlePointerUp(e) {
+    if (e.pointerId === pointerId.current) release(follow(e.clientX))
+  }
+
+  function handlePointerCancel(e) {
+    if (e.pointerId === pointerId.current) release(null)
+  }
+
+  const shown = hover ?? active
+
   return (
-    <nav className="safe-bottom shrink-0 border-t border-[var(--color-border)] bg-[var(--color-base)]/90 backdrop-blur-xl md:hidden">
-      <ul className="mx-auto flex max-w-md items-stretch justify-between px-2 py-2">
-        {NAV_ITEMS.filter((item) => item.to !== '/bubble' && item.to !== '/projekte').map(({ to, label, icon: Icon }) => (
-          <li key={to} className="flex-1">
-            <NavLink to={to} end={to === '/'} className="relative flex flex-col items-center gap-1 py-2">
-              {({ isActive }) => (
-                <>
-                  {isActive && (
-                    <motion.div
-                      layoutId="nav-pill-mobile"
-                      className="absolute inset-x-2 -top-1 bottom-0 rounded-2xl bg-[var(--color-accent-soft)]"
-                      transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                    />
-                  )}
-                  <motion.span
-                    key={isActive ? 'active' : 'inactive'}
-                    initial={isActive ? { scale: 0.6, y: 3 } : false}
-                    animate={{ scale: 1, y: 0 }}
-                    transition={{ type: 'spring', stiffness: 420, damping: 14 }}
-                    className={`relative z-10 ${isActive ? 'text-[var(--color-accent)]' : 'text-[var(--color-ink-faint)]'}`}
-                  >
+    <nav className="pointer-events-none relative z-20 mt-[calc(-1*(4rem+var(--nav-gap)))] shrink-0 px-3 pb-[var(--nav-gap)] md:hidden">
+      <div
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
+        // if a release ever gets lost, don't leave the bar stuck
+        onLostPointerCapture={handlePointerCancel}
+        onContextMenu={(e) => e.preventDefault()}
+        className="glass-bar pointer-events-auto mx-auto h-16 max-w-md touch-none rounded-full p-1"
+      >
+        <div ref={trackRef} className="relative h-full">
+          {(active >= 0 || hover !== null) && (
+            <motion.div
+              aria-hidden
+              style={{ x, scaleX, scaleY, width: `${100 / ITEMS.length}%` }}
+              className={`glass-bubble absolute inset-y-0 left-0 rounded-full ${hover !== null ? 'glass-bubble-pressed' : ''}`}
+            />
+          )}
+          <ul className="relative flex h-full items-stretch">
+            {ITEMS.map(({ to, label, icon: Icon }, i) => (
+              <li key={to} className="min-w-0 flex-1">
+                {/* touch and mouse are handled by the bar; the link stays for keyboard and screen readers */}
+                <NavLink
+                  to={to}
+                  end={to === '/'}
+                  draggable={false}
+                  onClick={(e) => {
+                    if (e.detail !== 0) e.preventDefault()
+                  }}
+                  style={{ WebkitTouchCallout: 'none' }}
+                  className={`flex h-full flex-col items-center justify-center gap-0.5 rounded-full transition-colors duration-150 ${
+                    shown === i ? 'text-[var(--color-accent)]' : 'text-[var(--color-ink-dim)]'
+                  }`}
+                >
+                  <span className={`transition-transform duration-200 ${hover === i ? '-translate-y-0.5 scale-[1.18]' : ''}`}>
                     <Icon />
-                  </motion.span>
-                  <span
-                    className={`relative z-10 text-center text-[11px] font-medium leading-tight ${
-                      isActive ? 'text-[var(--color-accent)]' : 'text-[var(--color-ink-faint)]'
-                    }`}
-                  >
-                    {label}
                   </span>
-                </>
-              )}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
+                  <span className="whitespace-pre-line text-center text-[10.5px] font-medium leading-[1.1]">{label.replace(' / ', '\n')}</span>
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </nav>
   )
 }

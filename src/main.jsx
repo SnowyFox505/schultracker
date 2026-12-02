@@ -4,7 +4,10 @@ import { BrowserRouter } from 'react-router-dom'
 import '@fontsource-variable/inter'
 import './index.css'
 import App from './App.jsx'
+import { applyStoredDesign } from './lib/design'
 import { AuthProvider } from './context/AuthContext.jsx'
+
+applyStoredDesign()
 
 function setAppHeight() {
   document.documentElement.style.setProperty('--app-height', `${window.innerHeight}px`)

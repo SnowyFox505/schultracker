@@ -1,4 +1,3 @@
-// One look for every tile: lighter at the top, a hairline edge, gives way when pressed.
-export const TILE =
-  'rounded-3xl border border-white/[0.07] bg-gradient-to-b from-[var(--color-surface-2)] to-[var(--color-surface)] shadow-[0_10px_24px_-16px_#000]'
+// One look for every tile. Colours, edge and shadow come from the active design (see index.css).
+export const TILE = 'tile'
 export const PRESS = 'transition-transform duration-150 active:scale-[0.97]'

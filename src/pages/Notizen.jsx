@@ -104,7 +104,7 @@ export default function Notizen() {
                 >
                   <button type="button" onClick={() => openEdit(n)} className="text-left">
                     {n.subject && (
-                      <p className="mb-2 inline-block max-w-full truncate rounded-full bg-black/30 px-2.5 py-0.5 text-xs font-semibold" style={{ color: color?.bg }}>
+                      <p className="mb-2 inline-block max-w-full truncate rounded-full bg-[var(--chip-bg)] px-2.5 py-0.5 text-xs font-semibold" style={{ color: color?.bg }}>
                         {n.subject}
                       </p>
                     )}

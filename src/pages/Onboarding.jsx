@@ -6,10 +6,14 @@ import { useAuth } from '../context/AuthContext'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import ColorPicker from '../components/ColorPicker'
+import DesignPicker from '../components/DesignPicker'
+import { applyDesign } from '../lib/design'
 import { GridIcon, TaskIcon, ClockIcon, NoteIcon } from '../components/navIcons'
 import { SUBJECT_COLORS, colorFor } from '../lib/constants'
 
-const TOTAL_STEPS = 4
+const TOTAL_STEPS = 5
+const DESIGN_STEP = 3
+const DEFAULT_DESIGN = 'glut'
 
 export default function Onboarding() {
   const { profile, completeOnboarding, addCustomColor, removeCustomColor, hidePresetColor } = useAuth()
@@ -24,15 +28,28 @@ export default function Onboarding() {
   const [subjectName, setSubjectName] = useState('')
   const [selectedColor, setSelectedColor] = useState(SUBJECT_COLORS[0].id)
   const [busy, setBusy] = useState(false)
+  const [design, setDesign] = useState(DEFAULT_DESIGN)
 
   const canGoNext = step === 0 ? name.trim().length > 0 : true
 
+  // The chosen design shows only while the design step is open. Everything else in the
+  // setup keeps the standard look; the choice is applied once the setup and its intro are done.
+  function leaveDesignStep() {
+    if (step === DESIGN_STEP) applyDesign(DEFAULT_DESIGN)
+  }
+  function chooseDesign(id) {
+    setDesign(id)
+    applyDesign(id)
+  }
+
   function next() {
     if (!canGoNext) return
+    leaveDesignStep()
     setDirection(1)
     setStep((s) => Math.min(s + 1, TOTAL_STEPS - 1))
   }
   function back() {
+    leaveDesignStep()
     setDirection(-1)
     setStep((s) => Math.max(s - 1, 0))
   }
@@ -55,7 +72,7 @@ export default function Onboarding() {
   async function finish() {
     setBusy(true)
     try {
-      await completeOnboarding({ name: name.trim(), subjects })
+      await completeOnboarding({ name: name.trim(), subjects, design })
       navigate('/')
     } finally {
       setBusy(false)
@@ -175,7 +192,17 @@ export default function Onboarding() {
               </Step>
             )}
 
-            {step === 3 && (
+            {step === DESIGN_STEP && (
+              <Step key="design" direction={direction}>
+                <h1 className="mb-2 font-[var(--font-display)] text-4xl font-extrabold leading-tight">Dein Design</h1>
+                <p className="mb-6 text-[var(--color-ink-dim)]">
+                  Tippe eins an und schau es dir an. Du siehst es nach der Einrichtung, und in den Einstellungen kannst du es jederzeit ändern.
+                </p>
+                <DesignPicker current={design} onChoose={chooseDesign} name={name.trim().split(' ')[0]} />
+              </Step>
+            )}
+
+            {step === 4 && (
               <Step key="ready" direction={direction}>
                 <motion.h1
                   initial={{ opacity: 0, scale: 0.9 }}
@@ -241,7 +268,7 @@ function Step({ children, direction }) {
       animate={{ opacity: 1, x: 0, scale: 1 }}
       exit={{ opacity: 0, x: -32 * direction, scale: 0.98 }}
       transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-      className="absolute inset-0"
+      className="absolute inset-0 overflow-y-auto pb-2"
     >
       {children}
     </motion.div>

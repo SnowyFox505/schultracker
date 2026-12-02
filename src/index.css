@@ -45,33 +45,207 @@ input, textarea {
 }
 
 .gradient-warm {
-  background: radial-gradient(120% 120% at 20% 0%, #ff7c3a33 0%, transparent 55%),
-    radial-gradient(120% 120% at 100% 0%, #ffb34722 0%, transparent 50%),
+  background: var(--grain, linear-gradient(transparent, transparent)),
+    radial-gradient(120% 120% at 20% 0%, var(--glow-a) 0%, transparent 55%),
+    radial-gradient(120% 120% at 100% 0%, var(--glow-b) 0%, transparent 50%),
     var(--color-base);
 }
 
-/* floating phone navigation */
-:root {
+/* ---- Designs ----------------------------------------------------------------
+   The look is switched with data-design on <html> (and on the preview cards in the
+   settings). "glut" is the default; every other design only overrides these values. */
+:root,
+[data-design] {
   --nav-gap: max(calc(env(safe-area-inset-bottom) - 0.75rem), 0.75rem);
+
+  /* the base palette is repeated here so a preview card of one design inside another resolves its own colours */
+  --color-white: #fff;
+  --color-base: #0a0a0f;
+  --color-surface: #131318;
+  --color-surface-2: #1b1b22;
+  --color-border: #26262f;
+  --color-accent: #ff7c3a;
+  --color-accent-2: #ffb347;
+  --color-accent-soft: #ff7c3a1a;
+  --color-ink: #f5f4f2;
+  --color-ink-dim: #bcbac2;
+  --color-ink-faint: #85838c;
+
+  --glow-a: #ff7c3a33;
+  --glow-b: #ffb34722;
+
+  --tile-bg: linear-gradient(180deg, var(--color-surface-2), var(--color-surface));
+  --tile-border: #ffffff12;
+  --tile-shadow: 0 10px 24px -16px #000;
+
+  --stat-base: linear-gradient(180deg, #202029, #181820);
+  --stat-glow: 34%;
+  --stat-border: #ffffff1a;
+  --stat-num: var(--color-ink);
+  --stat-icon: initial;
+
+  --up-bg: var(--color-surface);
+  --up-stripe: 5px;
+  --up-tint: 0%;
+
+  --chip-bg: #0000004d;
+  --grain: none;
+  --glass-bg: #1e1e25a8;
+  --glass-border: #ffffff1a;
+  --glass-shadow: inset 0 1px 0 #ffffff1f, 0 10px 30px #00000073;
+  --bubble-bg: #ffffff17;
+  --bubble-ring: inset 0 0 0 1px #ffffff14, inset 0 1px 0 #ffffff2e;
+  --bubble-bg-pressed: #ffffff1f;
+  --bubble-ring-pressed: inset 0 0 0 1px #ffffff42, inset 0 1px 1px #ffffff66, 0 6px 18px #00000059;
+}
+
+/* Klassik: the flat cards from before the design update */
+[data-design='klassik'] {
+  --tile-bg: var(--color-surface);
+  --tile-border: var(--color-border);
+  --tile-shadow: none;
+  --stat-base: var(--color-surface);
+  --stat-glow: 0%;
+  --stat-border: var(--color-border);
+  --stat-icon: var(--color-ink-faint);
+  --stat-num: var(--color-accent);
+  --up-stripe: 0px;
+  --up-tint: 0%;
+}
+
+/* Graphit: matt dark stone, silver instead of orange, colour only in small details */
+[data-design='graphit'] {
+  --color-base: #08090a;
+  --color-surface: #131415;
+  --color-surface-2: #1b1d1e;
+  --color-border: #272a2c;
+  --color-accent: #e6eaed;
+  --color-accent-2: #aeb5ba;
+  --color-accent-soft: #e6eaed1a;
+  --color-ink: #f1f3f4;
+  --color-ink-dim: #b9bec2;
+  --color-ink-faint: #7f868b;
+  --glow-a: #9aa4ab26;
+  --glow-b: #5b646a1a;
+  --tile-bg: linear-gradient(180deg, #181a1b, #131415);
+  --tile-border: #ffffff0f;
+  --tile-shadow: inset 0 1px 0 #ffffff14, 0 10px 24px -16px #000;
+  --stat-base: linear-gradient(180deg, #1a1c1d, #141516);
+  --stat-glow: 0%;
+  --stat-border: #ffffff12;
+  --stat-icon: var(--color-ink-dim);
+  --up-stripe: 0px;
+  --glass-bg: #17191ab3;
+  --glass-border: #ffffff14;
+  --bubble-bg: #e6eaed1c;
+}
+
+/* Mitternacht: deep blue with violet */
+[data-design='mitternacht'] {
+  --color-base: #090a1b;
+  --color-surface: #12142c;
+  --color-surface-2: #1a1d3e;
+  --color-border: #2a2e58;
+  --color-accent: #9d8cff;
+  --color-accent-2: #c3b8ff;
+  --color-accent-soft: #9d8cff1f;
+  --color-ink: #f1f0ff;
+  --color-ink-dim: #bebde3;
+  --color-ink-faint: #8886b6;
+  --glow-a: #8b7bff3d;
+  --glow-b: #4f7dff24;
+  --tile-bg: linear-gradient(180deg, #1c1f45, #14163a);
+  --stat-base: linear-gradient(180deg, #1f2250, #171a3f);
+  --stat-border: #ffffff1c;
+  --up-bg: #14163a;
+  --glass-bg: #171a3fb3;
+}
+
+/* Lagune: light and fresh, every card tinted in its own colour */
+[data-design='lagune'] {
+  color-scheme: light;
+  --color-white: #1b2430;
+  --color-base: #f3f0e9;
+  --color-surface: #ffffff;
+  --color-surface-2: #f8f6f1;
+  --color-border: #e4dfd3;
+  --color-accent: #0aa89a;
+  --color-accent-2: #46cbbd;
+  --color-accent-soft: #0aa89a1f;
+  --color-ink: #1b2430;
+  --color-ink-dim: #4b5563;
+  --color-ink-faint: #7c8692;
+  --glow-a: #46cbbd40;
+  --glow-b: #ffc9a040;
+  --tile-bg: #ffffff;
+  --tile-border: #e6e1d5;
+  --tile-shadow: 0 8px 22px -14px #3b4a5a66;
+  --stat-base: #ffffff;
+  --stat-glow: 20%;
+  --stat-border: #e6e1d5;
+  --up-bg: #ffffff;
+  --up-stripe: 0px;
+  --up-tint: 13%;
+  --chip-bg: #1b243012;
+  --glass-bg: #ffffffb8;
+  --glass-border: #00000014;
+  --glass-shadow: inset 0 1px 0 #ffffffcc, 0 10px 30px #3b4a5a40;
+  --bubble-bg: #0aa89a1f;
+  --bubble-ring: inset 0 0 0 1px #0aa89a33, inset 0 1px 0 #ffffffcc;
+  --bubble-bg-pressed: #0aa89a2e;
+  --bubble-ring-pressed: inset 0 0 0 1px #0aa89a59, inset 0 1px 1px #ffffffcc, 0 6px 18px #3b4a5a40;
+}
+
+@layer components {
+  .tile {
+    border-radius: 1.5rem;
+    border: 1px solid var(--tile-border);
+    background: var(--tile-bg);
+    box-shadow: var(--tile-shadow);
+  }
+
+  /* the three small numbers on Home; --c is the tile's own colour */
+  .stat-tile {
+    border-radius: 1.5rem;
+    border: 1px solid var(--stat-border);
+    background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--c) var(--stat-glow), transparent), transparent 62%),
+      var(--stat-base);
+    box-shadow: var(--tile-shadow);
+  }
+  .stat-tile .stat-icon {
+    color: var(--stat-icon, var(--c));
+  }
+  .stat-tile .stat-num {
+    color: var(--stat-num);
+  }
+
+  /* the cards in "Steht an" */
+  .up-tile {
+    border-radius: 1.5rem;
+    border: 1px solid var(--tile-border);
+    background: linear-gradient(color-mix(in srgb, var(--c) var(--up-tint), transparent), color-mix(in srgb, var(--c) var(--up-tint), transparent)),
+      var(--up-bg);
+    box-shadow: inset var(--up-stripe) 0 0 var(--c), var(--tile-shadow);
+  }
 }
 
 .glass-bar {
-  background: #1e1e25a8;
+  background: var(--glass-bg);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid #ffffff1a;
-  box-shadow: inset 0 1px 0 #ffffff1f, 0 10px 30px #00000073;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
 }
 
 .glass-bubble {
-  background: #ffffff17;
-  box-shadow: inset 0 0 0 1px #ffffff14, inset 0 1px 0 #ffffff2e;
+  background: var(--bubble-bg);
+  box-shadow: var(--bubble-ring);
   transition: background-color 0.2s, box-shadow 0.2s;
 }
 
 .glass-bubble-pressed {
-  background: #ffffff1f;
-  box-shadow: inset 0 0 0 1px #ffffff42, inset 0 1px 1px #ffffff66, 0 6px 18px #00000059;
+  background: var(--bubble-bg-pressed);
+  box-shadow: var(--bubble-ring-pressed);
 }
 
 .safe-top {

@@ -131,15 +131,16 @@ export default function Home() {
           />
 
           <div className="mb-7 grid grid-cols-3 gap-2.5 md:mb-0">
-            <StatChip to="/hausaufgaben" i={0} icon={TaskIcon} label="Hausaufgaben" value={String(openHomework.length)} />
+            <StatChip to="/hausaufgaben" i={0} color="var(--color-accent)" icon={TaskIcon} label="Hausaufgaben" value={String(openHomework.length)} />
             <StatChip
               to="/pruefungen"
               i={1}
+              color="#60c7ff"
               icon={ClockIcon}
               label="Nächster Test"
               value={nextTest ? shortDue(daysUntil(nextTest.date)) : '—'}
             />
-            <StatChip i={2} icon={GridIcon} label="Diese Woche" value={String(weekCount)} />
+            <StatChip i={2} color="#5be0a0" icon={GridIcon} label="Diese Woche" value={String(weekCount)} />
           </div>
         </div>
 
@@ -254,7 +255,7 @@ function HeroCard({ hero, periodRange, hasPlan, notOverYet, todayEnd, customColo
           <p className="mt-3 truncate text-[34px] font-extrabold leading-tight tracking-tight">{lesson.subject}</p>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {facts.map((fact) => (
-              <span key={fact} className="rounded-full bg-black/30 px-3 py-1 text-[13px] font-medium tabular-nums text-[var(--color-ink-dim)]">
+              <span key={fact} className="rounded-full bg-[var(--chip-bg)] px-3 py-1 text-[13px] font-medium tabular-nums text-[var(--color-ink-dim)]">
                 {fact}
               </span>
             ))}
@@ -265,25 +266,27 @@ function HeroCard({ hero, periodRange, hasPlan, notOverYet, todayEnd, customColo
   )
 }
 
-function StatChip({ to, label, value, icon: Icon, i }) {
-  const box = `flex h-full flex-col p-2.5 min-[360px]:p-3 ${TILE}`
+// Small tile with a soft glow of its own colour in the corner; the look comes from the design.
+function StatChip({ to, label, value, icon: Icon, i, color }) {
+  const box = 'stat-tile flex h-full flex-col p-2.5 min-[360px]:p-3'
+  const style = { '--c': color }
   const inner = (
     <>
-      <span className="text-[var(--color-ink-faint)]">
+      <span className="stat-icon">
         <Icon />
       </span>
-      <span className="mt-3 whitespace-nowrap text-[18px] min-[360px]:text-[22px] font-extrabold leading-none tabular-nums text-[var(--color-accent)]">{value}</span>
+      <span className="stat-num mt-3 whitespace-nowrap text-[18px] min-[360px]:text-[22px] font-extrabold leading-none tabular-nums">{value}</span>
       <span className="mt-1.5 text-[11px] leading-tight text-[var(--color-ink-faint)]">{label}</span>
     </>
   )
   return (
     <motion.div {...flyIn(i, 0.15)}>
       {to ? (
-        <Link to={to} className={`${box} ${PRESS}`}>
+        <Link to={to} style={style} className={`${box} ${PRESS}`}>
           {inner}
         </Link>
       ) : (
-        <div className={box}>{inner}</div>
+        <div style={style} className={box}>{inner}</div>
       )}
     </motion.div>
   )
@@ -304,7 +307,11 @@ function UpcomingTile({ item, i, wide, color }) {
   const d = daysUntil(item.date)
   return (
     <motion.div {...flyIn(i, 0.3)} className={wide ? 'col-span-2 min-w-0' : 'min-w-0'}>
-      <Link to={item.to || meta.to} className={`flex h-full flex-col p-3.5 ${TILE} ${PRESS}`}>
+      <Link
+        to={item.to || meta.to}
+        style={{ '--c': meta.bg }}
+        className={`up-tile flex h-full flex-col py-3.5 pl-[1.15rem] pr-3.5 ${PRESS}`}
+      >
         <div className="flex items-start justify-between gap-2">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" style={{ background: meta.soft, color: meta.bg }}>
             <Icon />

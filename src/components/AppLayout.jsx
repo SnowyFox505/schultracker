@@ -12,6 +12,7 @@ import { UpdatedBurst } from './UpdateFx'
 import UpdateBanner from './UpdateBanner'
 import { useAuth } from '../context/AuthContext'
 import { useSpinNavigate } from '../lib/useSpinNavigate'
+import { useDesignSync } from '../lib/design'
 
 export default function AppLayout() {
   const location = useLocation()
@@ -20,6 +21,8 @@ export default function AppLayout() {
   const scrolled = scrolledPath === location.pathname
   const floating = `transition-all duration-200 ${scrolled ? 'invisible -translate-y-3 opacity-0' : ''}`
   const { profile, justOnboarded, clearJustOnboarded, logoutFlow, cancelLogout, beginLogout, logout } = useAuth()
+  // right after the setup the chosen design waits until the welcome animation is over
+  useDesignSync(justOnboarded ? null : profile?.design)
   const { spinning, trigger } = useSpinNavigate('/einstellungen')
   const [justUpdated, setJustUpdated] = useState(() => {
     try {

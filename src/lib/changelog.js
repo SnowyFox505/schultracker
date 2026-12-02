@@ -1,6 +1,16 @@
 // Newest first. Add an entry (and bump package.json's version) with every production deploy.
 export const CHANGELOG = [
   {
+    version: '4.14.0',
+    date: '02.12.2026',
+    title: 'Fünf Designs zur Auswahl',
+    items: [
+      'Neu in den Einstellungen: Design. Wähle zwischen Klassik, Glut, Graphit, Mitternacht und Lagune',
+      'Beim Einrichten kannst du dir ein Design aussuchen, es gilt nach dem Willkommen-Bildschirm',
+      'Neue Kacheln auf Heute: farbige Ecke bei den drei kleinen, Farbstreifen bei Steht an',
+    ],
+  },
+  {
     version: '4.13.1',
     date: '02.12.2026',
     title: 'Leiste trifft besser',

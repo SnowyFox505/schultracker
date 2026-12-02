@@ -295,7 +295,7 @@ function HomeworkRow({ hw, uid, done, subjectColor, onToggle, onDelete, onEdit }
         )}
       </button>
       <div className="flex shrink-0 flex-col items-end justify-between gap-3 self-stretch">
-        <span className="whitespace-nowrap rounded-full bg-black/30 px-2.5 py-1 text-xs font-semibold tabular-nums text-[var(--color-ink-dim)]">
+        <span className="whitespace-nowrap rounded-full bg-[var(--chip-bg)] px-2.5 py-1 text-xs font-semibold tabular-nums text-[var(--color-ink-dim)]">
           {formatDate(hw.dueDate)}
         </span>
         <button onClick={onDelete} aria-label="Löschen" className="-m-3.5 p-3.5 text-[var(--color-ink-faint)] active:text-[#ff6b81]">

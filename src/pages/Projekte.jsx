@@ -150,7 +150,7 @@ function ProjectCard({ p, i, uid, customColors }) {
         </div>
         {total > 0 && (
           <>
-            <div className="mt-4 h-2 overflow-hidden rounded-full bg-black/40">
+            <div className="mt-4 h-2 overflow-hidden rounded-full bg-[var(--chip-bg)]">
               <motion.div
                 className="h-full rounded-full"
                 style={{ background: color.bg }}

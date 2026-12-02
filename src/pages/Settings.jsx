@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext'
 import PageTransition from '../components/PageTransition'
 import PageTitle from '../components/PageTitle'
 import { TILE, PRESS } from '../lib/tile'
+import { DESIGNS } from '../lib/design'
 import { BubbleIcon } from '../components/navIcons'
 
 const svg = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }
@@ -30,6 +31,14 @@ const RefreshIcon = () => (
     <path d="M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4" />
   </svg>
 )
+const DesignIcon = () => (
+  <svg {...svg}>
+    <rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2" />
+    <rect x="13" y="3.5" width="7.5" height="7.5" rx="2" />
+    <rect x="3.5" y="13" width="7.5" height="7.5" rx="2" />
+    <rect x="13" y="13" width="7.5" height="7.5" rx="2" />
+  </svg>
+)
 const SparkIcon = () => (
   <svg {...svg}>
     <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />
@@ -48,6 +57,7 @@ export default function Settings() {
   const subjectCount = (profile?.subjects || []).length
   const push = profile?.push || {}
   const pushLabel = push.enabled ? `An, ${push.homework?.time || '18:00'} Uhr` : 'Aus'
+  const designName = (DESIGNS.find((d) => d.id === profile?.design) || DESIGNS[1]).name
   const bubbleLabel = profile?.bubbleId ? `Code ${profile.bubbleId}` : 'Nicht beigetreten'
 
   return (
@@ -63,18 +73,19 @@ export default function Settings() {
           {(profile?.name || '?').charAt(0).toUpperCase()}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-base font-bold" style={{ color: '#ff7c3a' }}>{profile?.name || 'Du'}</p>
+          <p className="truncate text-base font-bold" style={{ color: 'var(--color-accent)' }}>{profile?.name || 'Du'}</p>
           <p className="truncate text-sm text-[var(--color-ink-faint)]">{user?.email}</p>
         </div>
       </motion.div>
 
       <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3">
+        <Row i={0} to="/einstellungen/design" icon={<DesignIcon />} title="Design" hint={designName} />
         <Row i={0} to="/einstellungen/faecher" icon={<PaletteIcon />} title="Fächer und Farben" hint={`${subjectCount} ${subjectCount === 1 ? 'Fach' : 'Fächer'}`} />
         <Row i={1} to="/einstellungen/benachrichtigungen" icon={<BellIcon />} title={'Benach­richtigungen'} hint={pushLabel} />
         <Row i={2} to="/projekte" icon={<ProjectIcon />} title="Projekte" hint="Eigener Bereich pro Schulprojekt" />
         <Row i={3} to="/bubble" icon={<BubbleIcon />} title="Bubble" hint={bubbleLabel} />
         <Row i={4} to="/einstellungen/app" icon={<RefreshIcon />} title="App aktualisieren" hint="Neueste Version holen" />
-        <Row i={5} to="/einstellungen/neuigkeiten" icon={<SparkIcon />} title="Was ist neu" hint={`Version ${__APP_VERSION__}`} />
+        <Row wide i={5} to="/einstellungen/neuigkeiten" icon={<SparkIcon />} title="Was ist neu" hint={`Version ${__APP_VERSION__}`} />
         <Row wide i={6} to="/einstellungen/account" icon={<UserIcon />} title="Account" hint="Abmelden, Konto löschen" />
       </div>
 

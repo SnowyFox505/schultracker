@@ -1,6 +1,14 @@
 // Newest first. Add an entry (and bump package.json's version) with every production deploy.
 export const CHANGELOG = [
   {
+    version: '4.13.1',
+    date: '02.12.2026',
+    title: 'Leiste trifft besser',
+    items: [
+      'Die untere Leiste reagiert jetzt auch, wenn du neben das Symbol oder auf den Text tippst',
+    ],
+  },
+  {
     version: '4.13.0',
     date: '01.12.2026',
     title: 'Neue Leiste im Glas-Look',

@@ -23,6 +23,7 @@ export default function BottomNav() {
   const trackRef = useRef(null)
   const pointerId = useRef(null)
   const wasHidden = useRef(active < 0)
+  const lastGo = useRef({ to: null, at: 0 })
   const [hover, setHover] = useState(null) // item under the finger while pressing
 
   // bubble position in item widths (0 = first item)
@@ -79,7 +80,25 @@ export default function BottomNav() {
     }
     target.set(index)
     wasHidden.current = false
-    if (index !== active || location.pathname !== ITEMS[index].to) navigate(ITEMS[index].to)
+    go(index)
+  }
+
+  // Pointer-up and the click that follows both land here; the first one wins.
+  // The click is the safety net for when a touch ends without a clean pointer-up.
+  function go(index) {
+    const to = ITEMS[index].to
+    const now = Date.now()
+    if (lastGo.current.to === to && now - lastGo.current.at < 500) return
+    lastGo.current = { to, at: now }
+    target.set(index)
+    wasHidden.current = false
+    if (location.pathname !== to) navigate(to)
+  }
+
+  function handleClick(e) {
+    if (e.detail === 0) return // keyboard: handled by the link itself
+    const rect = trackRef.current.getBoundingClientRect()
+    go(clamp(Math.floor((e.clientX - rect.left) / (rect.width / ITEMS.length)), 0, LAST))
   }
 
   function handlePointerUp(e) {
@@ -101,6 +120,7 @@ export default function BottomNav() {
         onPointerCancel={handlePointerCancel}
         // if a release ever gets lost, don't leave the bar stuck
         onLostPointerCapture={handlePointerCancel}
+        onClick={handleClick}
         onContextMenu={(e) => e.preventDefault()}
         className="glass-bar pointer-events-auto mx-auto h-16 max-w-md touch-none rounded-full p-1"
       >
@@ -121,7 +141,8 @@ export default function BottomNav() {
                   end={to === '/'}
                   draggable={false}
                   onClick={(e) => {
-                    if (e.detail !== 0) e.preventDefault()
+                    e.preventDefault()
+                    if (e.detail === 0) go(i)
                   }}
                   style={{ WebkitTouchCallout: 'none' }}
                   className={`flex h-full flex-col items-center justify-center gap-0.5 rounded-full transition-colors duration-150 ${

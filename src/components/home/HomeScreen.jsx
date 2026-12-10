@@ -1,12 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { HeroCard, StatChip, UpcomingTile, Section, EmptyNote, shortDue } from './pieces'
 import WidgetGrid from './WidgetGrid'
+import HomeTour from './HomeTour'
 import { WIDGETS } from './widgets'
 import PageTransition from '../PageTransition'
 import ActionToast from '../ActionToast'
 import Sheet from '../Sheet'
 import { TaskIcon, ClockIcon, GridIcon, ProjectIcon } from '../navIcons'
+import { useAuth } from '../../context/AuthContext'
 import { useFeedback } from '../../lib/useFeedback'
 import { useMediaQuery } from '../../lib/useMediaQuery'
 import { GAP, PRESETS, arrange, columnsFor, setCustom, setPreset, startFrom, useHomeLayout } from '../../lib/homeLayout'
@@ -28,6 +30,27 @@ export default function HomeScreen({ data }) {
   const [adding, setAdding] = useState(false)
   const [width, setWidth] = useState(0)
   const { toast, removeWithUndo } = useFeedback()
+
+  const { profile, justOnboarded, updateUserProfile } = useAuth()
+  // the introduction to "Anpassen": null, { before: preset } while it runs, or 'done'
+  const [tour, setTour] = useState(null)
+  const tourDue = wide && profile && !profile.homeTourSeen && !justOnboarded
+
+  // once per account, not per device: noted as seen as soon as it appears
+  if (tourDue && !tour) setTour({ before: preset })
+  const touring = Boolean(tour && tour !== 'done')
+  useEffect(() => {
+    if (touring) updateUserProfile({ homeTourSeen: true }).catch(() => {})
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [touring])
+
+  function endTour(skipped) {
+    // skipping puts the page back the way it was
+    if (skipped) setPreset(tour.before)
+    setEditing(false)
+    setAdding(false)
+    setTour('done')
+  }
 
   const editing = wide && editingWanted
   const classic = !wide || preset === 'original'
@@ -73,7 +96,7 @@ export default function HomeScreen({ data }) {
             </h1>
           </div>
           {wide && !editing && (
-            <button type="button" onClick={() => setEditing(true)} className={`mt-1 flex min-h-11 shrink-0 items-center gap-2 px-4 text-sm font-semibold ${TILE} ${PRESS}`}>
+            <button type="button" data-tour="customize" onClick={() => setEditing(true)} className={`mt-1 flex min-h-11 shrink-0 items-center gap-2 px-4 text-sm font-semibold ${TILE} ${PRESS}`}>
               <GridIcon />
               Anpassen
             </button>
@@ -81,15 +104,15 @@ export default function HomeScreen({ data }) {
         </div>
 
         {editing && (
-          <div className="glass-bar sticky top-[calc(env(safe-area-inset-top)+0.5rem)] z-30 mb-5 flex flex-wrap items-center gap-2 rounded-3xl p-2">
-            <Segments label="Layout" value={preset} options={PRESET_NAMES} onChange={setPreset} />
+          <div data-tour="editbar" className="glass-bar sticky top-[calc(env(safe-area-inset-top)+0.5rem)] z-30 mb-5 flex flex-wrap items-center gap-2 rounded-3xl p-2">
+            <Segments label="Layout" tour="preset" value={preset} options={PRESET_NAMES} onChange={setPreset} />
             {canEdit ? (
               <>
                 {/* only a big screen has a choice; smaller ones fit two columns or one anyway */}
                 {width >= 1000 && (
                   <Segments label="Spalten" value={custom.cols} options={[[2, '2 Spalten'], [3, '3 Spalten']]} onChange={(cols) => setCustom({ ...custom, cols })} />
                 )}
-                <button type="button" onClick={() => setAdding(true)} className="min-h-10 rounded-full bg-[var(--color-surface-2)] px-4 text-sm font-semibold">
+                <button type="button" data-tour="add-widget" onClick={() => setAdding(true)} className="min-h-10 rounded-full bg-[var(--color-surface-2)] px-4 text-sm font-semibold">
                   + Widget
                 </button>
               </>
@@ -98,6 +121,7 @@ export default function HomeScreen({ data }) {
             )}
             <button
               type="button"
+              data-tour="done"
               onClick={() => {
                 setEditing(false)
                 setAdding(false)
@@ -146,6 +170,8 @@ export default function HomeScreen({ data }) {
 
       <ActionToast toast={toast} />
 
+      {wide && touring && <HomeTour onFinish={() => endTour(false)} onSkip={() => endTour(true)} />}
+
       <Sheet open={adding && canEdit} onClose={() => setAdding(false)} title="Widget hinzufügen">
         {missing.length === 0 && <p className="text-sm text-[var(--color-ink-dim)]">Alle Widgets sind schon drauf.</p>}
         <div className="flex flex-col gap-2">
@@ -164,7 +190,7 @@ export default function HomeScreen({ data }) {
   )
 }
 
-function Segments({ label, value, options, onChange }) {
+function Segments({ label, tour, value, options, onChange }) {
   return (
     <div role="group" aria-label={label} className="flex gap-1 rounded-full bg-[var(--color-surface-2)] p-1">
       {options.map(([key, text]) => (
@@ -172,6 +198,7 @@ function Segments({ label, value, options, onChange }) {
           key={key}
           type="button"
           aria-pressed={value === key}
+          data-tour={tour && `${tour}-${key}`}
           onClick={() => onChange(key)}
           className={`min-h-8 rounded-full px-3.5 text-sm font-semibold transition-colors ${
             value === key ? 'bg-[var(--color-accent)] text-black' : 'text-[var(--color-ink-faint)]'

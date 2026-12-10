@@ -57,7 +57,7 @@ Logic in `lib/bubble.js`, UI in `pages/Bubble.jsx` and `components/BubbleShare.j
 
 ### Home
 
-Phones always show the classic page. From 768 px up there are three presets, stored per device in `lib/homeLayout.js`: `original` (classic), `new` (default) and `custom` (the user's own). Data comes once from `lib/useHomeData.js`; widgets live in `components/home/widgets.jsx` (add new ones to `WIDGETS`) and `WidgetGrid.jsx` stacks them into columns using measured heights, so don't give widgets fixed heights. While the "Offene Aufgaben" widget is on the page, "Steht an" leaves homework out.
+Phones always show the classic page. From 768 px up there are three presets, stored per device in `lib/homeLayout.js`: `original` (classic, default), `new` and `custom` (the user's own). `HomeTour.jsx` introduces them once per account (`profile.homeTourSeen`). Data comes once from `lib/useHomeData.js`; widgets live in `components/home/widgets.jsx` (add new ones to `WIDGETS`) and `WidgetGrid.jsx` stacks them into columns using measured heights, so don't give widgets fixed heights. While the "Offene Aufgaben" widget is on the page, "Steht an" leaves homework out.
 
 ### Lesson times
 

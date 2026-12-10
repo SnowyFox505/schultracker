@@ -48,10 +48,10 @@ function read() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY))
     const custom = clean(saved?.custom)
-    const preset = ['new', 'original', 'custom'].includes(saved?.preset) ? saved.preset : 'new'
-    return { preset: preset === 'custom' && !custom ? 'new' : preset, custom }
+    const preset = ['new', 'original', 'custom'].includes(saved?.preset) ? saved.preset : 'original'
+    return { preset: preset === 'custom' && !custom ? 'original' : preset, custom }
   } catch {
-    return { preset: 'new', custom: null }
+    return { preset: 'original', custom: null }
   }
 }
 

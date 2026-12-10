@@ -1,6 +1,15 @@
 // Newest first. Add an entry (and bump package.json's version) with every production deploy.
 export const CHANGELOG = [
   {
+    version: '4.17.1',
+    date: '10.12.2026',
+    title: 'Kurze Einführung zum Anpassen',
+    items: [
+      'Auf iPad und Computer zeigt dir eine einmalige Einführung, wie du die Startseite anpasst',
+      'Voreingestellt ist wieder die gewohnte Ansicht „Original“',
+    ],
+  },
+  {
     version: '4.17.0',
     date: '10.12.2026',
     title: 'Neue Startseite für iPad und Computer',

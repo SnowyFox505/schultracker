@@ -1,11 +1,19 @@
 // Newest first. Add an entry (and bump package.json's version) with every production deploy.
 export const CHANGELOG = [
   {
+    version: '4.16.1',
+    date: '10.12.2026',
+    title: 'Glas-Streifen in der Seitenleiste',
+    items: [
+      'Auf iPad und Desktop ist die Leiste wieder links, jetzt mit Glas-Effekt: antippen oder gedrückt halten und rauf- oder runterziehen',
+      'Lieber unten wie am Handy? Einstellungen → Design → Navigationsleiste',
+    ],
+  },
+  {
     version: '4.16.0',
     date: '10.12.2026',
-    title: 'iPad-Leiste und private Hausaufgaben',
+    title: 'Private Hausaufgaben',
     items: [
-      'Auf dem iPad gibt es jetzt statt der Seitenleiste die schwebende Glas-Leiste, mit allen Bereichen',
       'In der Bubble kannst du bei Hausaufgaben „Nur ich“ wählen',
       'Hausaufgaben gehen auch ohne Fach: „Allgemein“ steht immer zur Auswahl',
     ],

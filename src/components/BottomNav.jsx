@@ -4,10 +4,10 @@ import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, useV
 import { NAV_ITEMS, SETTINGS_ITEM } from '../lib/navItems'
 import { useMediaQuery } from '../lib/useMediaQuery'
 
-// Phones: five places, the rest sits at the top of the screen and on Home. Tablets have room for all.
+// Phones: five places, the rest sits at the top of the screen and on Home. Wide screens (when the
+// bar is chosen there) have room for all.
 const PHONE_ITEMS = NAV_ITEMS.filter((item) => item.to !== '/bubble' && item.to !== '/projekte')
-const TABLET_ITEMS = [...NAV_ITEMS, SETTINGS_ITEM]
-const TABLET = '(width >= 48rem) and (pointer: coarse)'
+const WIDE_ITEMS = [...NAV_ITEMS, SETTINGS_ITEM]
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v))
 
@@ -21,8 +21,7 @@ export default function BottomNav() {
   const location = useLocation()
   const navigate = useNavigate()
   const reduceMotion = useReducedMotion()
-  const tablet = useMediaQuery(TABLET)
-  const ITEMS = tablet ? TABLET_ITEMS : PHONE_ITEMS
+  const ITEMS = useMediaQuery('(width >= 48rem)') ? WIDE_ITEMS : PHONE_ITEMS
   const LAST = ITEMS.length - 1
   const active = indexForPath(ITEMS, location.pathname)
 

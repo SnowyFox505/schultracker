@@ -70,7 +70,7 @@ Account deletion (`src/lib/deleteAccount.js`) hardcodes the list of subcollectio
 
 ### Layout shell (`src/components/AppLayout.jsx`)
 
-Which shell is used depends on the `desk` variant (`src/index.css`: >=768px and not touch), not on `md:` alone: phones and tablets get the mobile shell with the glass bar (tablets with all areas incl. settings), mouse/trackpad screens get `SideNav`. Use `desk:` for anything that depends on which navigation is showing.
+iPad and desktop keep the left `SideNav`; with a draggable glass strip. Wide screens can opt into the bottom bar instead (`lib/navStyle.js`, per device, `/einstellungen/design`); the `desk:` variant in `index.css` means "wide and sidebar showing", use it instead of `md:` for anything that depends on which navigation is visible.
 
 Mobile: a flex column filling `h-[var(--app-height,100dvh)]`, with `BottomNav` docked as a normal (non-`fixed`) flow element after a scrollable content region. Desktop (`md:`): `SideNav` + normal-flow content, no height constraint.
 

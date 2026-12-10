@@ -92,7 +92,7 @@ Klein:
 - [x] (4.15.0) Alte Tests automatisch löschen (2 Tage nach dem Datum), Schalter in den Einstellungen, standardmäßig an, Prüfung beim App-Öffnen, ohne "Rückgängig"-Meldung
 
 Mittel:
-- [x] (4.16.0) Glas-Leiste auch auf dem iPad (vielleicht auch Desktop)
+- [x] (4.16.1) Glas-Effekt in der linken Seitenleiste (iPad/Desktop), ziehbar — NICHT die Handy-Leiste aufs iPad holen (4.16.0 war falsch verstanden) (vielleicht auch Desktop)
 - [x] (4.16.0) Hausaufgaben: Sichtbarkeit wählbar (ganze Bubble = Standard, nur ich). "Bestimmte Personen" bewusst nicht gebaut (Leopold, 10.12.2026)
 
 Groß / erst besprechen:

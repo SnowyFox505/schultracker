@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* "desk": wide screen with a mouse or trackpad, which gets the sidebar. Phones and tablets
+   (touch) get the floating glass bar, whatever their width. Keep in step with TABLET in BottomNav. */
+@custom-variant desk (@media (width >= 48rem) and (not (pointer: coarse)));
+
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Inter Variable", ui-sans-serif, system-ui, sans-serif;

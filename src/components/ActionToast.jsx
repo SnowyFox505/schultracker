@@ -13,7 +13,7 @@ export default function ActionToast({ toast }) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 8 }}
           transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-          className="fixed bottom-[calc(env(safe-area-inset-bottom)+6rem)] left-4 right-24 z-[70] flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-2)] py-1.5 pl-4 pr-2 text-sm font-semibold shadow-xl shadow-black/40 md:bottom-5 md:left-auto md:w-80"
+          className="fixed bottom-[calc(env(safe-area-inset-bottom)+6rem)] left-4 right-24 z-[70] flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-2)] py-1.5 pl-4 pr-2 text-sm font-semibold shadow-xl shadow-black/40 desk:bottom-5 md:left-auto md:w-80"
         >
           <span className={toast.error ? 'text-[#ff6b81]' : ''}>{toast.text}</span>
           {toast.undo && (

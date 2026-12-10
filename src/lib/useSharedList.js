@@ -10,6 +10,7 @@ import {
   serverTimestamp,
   setDoc,
   updateDoc,
+  writeBatch,
 } from 'firebase/firestore'
 import { db } from './firebase'
 import { useAuth } from '../context/AuthContext'
@@ -76,9 +77,10 @@ export function useSharedList(name, { order, shareEnabled = true, viewEnabled = 
     return doc(db, 'users', user.uid, 'bubbleState', item.id)
   }
 
-  async function add(data) {
+  // `onlyMe`: keep the entry private although this list is shared with the Bubble.
+  async function add(data, { onlyMe = false } = {}) {
     if (!user) return
-    if (sharing) {
+    if (sharing && !onlyMe) {
       return addDoc(colFor(true), {
         ...data,
         addedBy: user.uid,
@@ -86,7 +88,7 @@ export function useSharedList(name, { order, shareEnabled = true, viewEnabled = 
         createdAt: serverTimestamp(),
       })
     }
-    return addDoc(colFor(false), { ...data, createdAt: serverTimestamp() })
+    return addDoc(colFor(false), { ...data, ...(onlyMe && { onlyMe: true }), createdAt: serverTimestamp() })
   }
 
   async function update(item, data) {
@@ -95,6 +97,23 @@ export function useSharedList(name, { order, shareEnabled = true, viewEnabled = 
       return setDoc(stateRef(item), { done: data.done }, { merge: true })
     }
     return updateDoc(doc(colFor(item.shared), item.id), data)
+  }
+
+  // Saves `data` and moves the entry between the private and the Bubble list, keeping its id.
+  // Only for own entries; checked-off stays checked off for this user.
+  async function setOnlyMe(item, data, onlyMe) {
+    if (!user || !bubbleId) return
+    const { id, shared: _shared, done, addedBy: _by, addedByName: _name, onlyMe: _only, ...rest } = item
+    const base = { ...rest, ...data, createdAt: item.createdAt ?? serverTimestamp() }
+    const batch = writeBatch(db)
+    if (onlyMe) {
+      batch.set(doc(colFor(false), id), { ...base, onlyMe: true, ...(withDone && { done: !!done }) })
+    } else {
+      batch.set(doc(colFor(true), id), { ...base, ...(withDone && { done: false }), addedBy: user.uid, addedByName: profile?.name || '' })
+      if (withDone) batch.set(stateRef(item), { done: !!done, hidden: false }, { merge: true })
+    }
+    batch.delete(doc(colFor(item.shared), id))
+    return batch.commit()
   }
 
   async function remove(item) {
@@ -111,5 +130,5 @@ export function useSharedList(name, { order, shareEnabled = true, viewEnabled = 
     return setDoc(doc(colFor(false), id), { ...data, createdAt: data.createdAt ?? serverTimestamp() })
   }
 
-  return { items, add, update, remove, restore }
+  return { items, add, update, remove, restore, setOnlyMe, bubbleId }
 }

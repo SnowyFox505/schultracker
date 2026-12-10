@@ -32,7 +32,7 @@ export default function Bubble() {
   const [askMigrate, setAskMigrate] = useState(false)
   const [fx, setFx] = useState(null)
   const { items: personalHomework } = useCollection('homework', { order: 'dueDate', direction: 'asc' })
-  const openOld = personalHomework.filter((h) => !h.done)
+  const openOld = personalHomework.filter((h) => !h.done && !h.onlyMe)
   const [bubbleError, setBubbleError] = useState('')
   const [bubbleBusy, setBubbleBusy] = useState(false)
   const [copied, setCopied] = useState(false)

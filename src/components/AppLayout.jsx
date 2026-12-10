@@ -41,7 +41,7 @@ export default function AppLayout() {
   }, [justUpdated])
 
   return (
-    <div className="gradient-warm flex h-[var(--app-height,100dvh)] w-full flex-col overflow-hidden md:h-auto md:min-h-dvh md:flex-row md:overflow-visible">
+    <div className="gradient-warm flex h-[var(--app-height,100dvh)] w-full flex-col overflow-hidden desk:h-auto desk:min-h-dvh desk:flex-row desk:overflow-visible">
       <SideNav />
       <a
         href="/einstellungen"
@@ -64,9 +64,9 @@ export default function AppLayout() {
       </Link>
       <div
         onScroll={(e) => setScrolledPath(e.currentTarget.scrollTop > 24 ? location.pathname : null)}
-        className="flex min-w-0 flex-1 flex-col overflow-y-auto md:overflow-visible"
+        className="flex min-w-0 flex-1 flex-col overflow-y-auto desk:overflow-visible"
       >
-        <div className="mx-auto w-full max-w-md px-5 pb-[calc(5.5rem+var(--nav-gap))] pt-[calc(env(safe-area-inset-top)+1.5rem)] md:max-w-3xl md:px-10 md:pb-16 md:pt-[calc(env(safe-area-inset-top)+3rem)] lg:max-w-5xl xl:max-w-6xl">
+        <div className="mx-auto w-full max-w-md px-5 pb-[calc(5.5rem+var(--nav-gap))] pt-[calc(env(safe-area-inset-top)+1.5rem)] md:max-w-3xl md:px-10 desk:pb-16 md:pt-[calc(env(safe-area-inset-top)+3rem)] lg:max-w-5xl xl:max-w-6xl">
           <AnimatePresence mode="wait">
             <div key={location.pathname}>
               <Outlet />

@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, useVelocity } from 'framer-motion'
-import { NAV_ITEMS } from '../lib/navItems'
+import { NAV_ITEMS, SETTINGS_ITEM } from '../lib/navItems'
+import { useMediaQuery } from '../lib/useMediaQuery'
 
-const ITEMS = NAV_ITEMS.filter((item) => item.to !== '/bubble' && item.to !== '/projekte')
-const LAST = ITEMS.length - 1
+// Phones: five places, the rest sits at the top of the screen and on Home. Tablets have room for all.
+const PHONE_ITEMS = NAV_ITEMS.filter((item) => item.to !== '/bubble' && item.to !== '/projekte')
+const TABLET_ITEMS = [...NAV_ITEMS, SETTINGS_ITEM]
+const TABLET = '(width >= 48rem) and (pointer: coarse)'
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v))
 
-function indexForPath(path) {
-  return ITEMS.findIndex((item) => (item.to === '/' ? path === '/' : path.startsWith(item.to)))
+function indexForPath(items, path) {
+  return items.findIndex((item) => (item.to === '/' ? path === '/' : path.startsWith(item.to)))
 }
 
 // Floating glass bar. The bubble marks the current page and can be dragged:
@@ -18,7 +21,10 @@ export default function BottomNav() {
   const location = useLocation()
   const navigate = useNavigate()
   const reduceMotion = useReducedMotion()
-  const active = indexForPath(location.pathname)
+  const tablet = useMediaQuery(TABLET)
+  const ITEMS = tablet ? TABLET_ITEMS : PHONE_ITEMS
+  const LAST = ITEMS.length - 1
+  const active = indexForPath(ITEMS, location.pathname)
 
   const trackRef = useRef(null)
   const pointerId = useRef(null)
@@ -112,7 +118,7 @@ export default function BottomNav() {
   const shown = hover ?? active
 
   return (
-    <nav className="pointer-events-none relative z-20 mt-[calc(-1*(4rem+var(--nav-gap)))] shrink-0 px-3 pb-[var(--nav-gap)] md:hidden">
+    <nav className="pointer-events-none relative z-20 mt-[calc(-1*(4rem+var(--nav-gap)))] shrink-0 px-3 pb-[var(--nav-gap)] desk:hidden">
       <div
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -122,7 +128,7 @@ export default function BottomNav() {
         onLostPointerCapture={handlePointerCancel}
         onClick={handleClick}
         onContextMenu={(e) => e.preventDefault()}
-        className="glass-bar pointer-events-auto mx-auto h-16 max-w-md touch-none rounded-full p-1"
+        className="glass-bar pointer-events-auto mx-auto h-16 max-w-md touch-none rounded-full p-1 md:max-w-2xl"
       >
         <div ref={trackRef} className="relative h-full">
           {(active >= 0 || hover !== null) && (

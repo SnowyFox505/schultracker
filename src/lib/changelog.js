@@ -1,6 +1,15 @@
 // Newest first. Add an entry (and bump package.json's version) with every production deploy.
 export const CHANGELOG = [
   {
+    version: '4.16.0',
+    date: '10.12.2026',
+    title: 'iPad-Leiste und private Hausaufgaben',
+    items: [
+      'Auf dem iPad gibt es jetzt statt der Seitenleiste die schwebende Glas-Leiste, mit allen Bereichen',
+      'In der Bubble kannst du bei Hausaufgaben „Nur ich“ wählen',
+    ],
+  },
+  {
     version: '4.15.0',
     date: '10.12.2026',
     title: 'Aufgeräumt',

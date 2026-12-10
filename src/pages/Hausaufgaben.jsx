@@ -21,7 +21,7 @@ import SketchPad, { SketchThumbnail, strokesFromFirestore, strokesToFirestore } 
 
 export default function Hausaufgaben() {
   const { user, profile } = useAuth()
-  const { items, add, update, remove, restore } = useHomework()
+  const { items, add, update, remove, restore, setOnlyMe, bubbleId } = useHomework()
   const { toast, guard, removeWithUndo } = useFeedback()
   const { lessons } = useSchedule()
   const [open, setOpen] = useState(false)
@@ -31,12 +31,16 @@ export default function Hausaufgaben() {
   const [mode, setMode] = useState('text')
   const [sketch, setSketch] = useState([])
   const [dueDate, setDueDate] = useState('')
+  const [onlyMe, setOnlyMeChoice] = useState(false)
   const [showSaved, triggerSaved] = useSavedToast()
 
   const subjects = profile?.subjects || []
   const customColors = profile?.customColors || []
   const open_ = items.filter((i) => !i.done)
   const done = items.filter((i) => i.done)
+  // who sees it can be chosen in a Bubble, but not changed on somebody else's entry
+  const editing = items.find((i) => i.id === editingId)
+  const canChooseVisibility = !!bubbleId && (!editing?.shared || editing.addedBy === user?.uid)
 
   function openAdd() {
     setEditingId(null)
@@ -45,6 +49,7 @@ export default function Hausaufgaben() {
     setMode('text')
     setSketch([])
     setDueDate('')
+    setOnlyMeChoice(false)
     setOpen(true)
   }
 
@@ -56,6 +61,7 @@ export default function Hausaufgaben() {
     setTitle(hasSketch ? '' : hw.title || '')
     setSketch(hasSketch ? strokesFromFirestore(hw.sketch) : [])
     setDueDate(hw.dueDate)
+    setOnlyMeChoice(!hw.shared)
     setOpen(true)
   }
 
@@ -70,10 +76,11 @@ export default function Hausaufgaben() {
       sketch: mode === 'sketch' ? strokesToFirestore(sketch) : null,
       dueDate,
     }
-    if (editingId) {
-      guard(update(items.find((i) => i.id === editingId), data))
+    if (editing) {
+      const moved = canChooseVisibility && onlyMe === editing.shared
+      guard(moved ? setOnlyMe(editing, data, onlyMe) : update(editing, data))
     } else {
-      guard(add({ ...data, done: false }))
+      guard(add({ ...data, done: false }, { onlyMe: canChooseVisibility && onlyMe }))
     }
     setTitle('')
     setSketch([])
@@ -102,7 +109,7 @@ export default function Hausaufgaben() {
       <div className="flex flex-col gap-2.5 md:grid md:grid-cols-2 md:gap-3">
         <AnimatePresence initial={false}>
           {open_.map((hw) => (
-            <HomeworkRow key={hw.id} hw={hw} uid={user?.uid} onToggle={() => update(hw, { done: true })} subjectColor={subjectColor(hw.subject, subjects, customColors)} onDelete={() => deleteHomework(hw)} onEdit={() => openEdit(hw)} />
+            <HomeworkRow key={hw.id} hw={hw} uid={user?.uid} inBubble={!!bubbleId} onToggle={() => update(hw, { done: true })} subjectColor={subjectColor(hw.subject, subjects, customColors)} onDelete={() => deleteHomework(hw)} onEdit={() => openEdit(hw)} />
           ))}
         </AnimatePresence>
       </div>
@@ -113,7 +120,7 @@ export default function Hausaufgaben() {
           <div className="flex flex-col gap-2.5 opacity-50 md:grid md:grid-cols-2 md:gap-3">
             <AnimatePresence initial={false}>
               {done.map((hw) => (
-                <HomeworkRow key={hw.id} hw={hw} uid={user?.uid} done onToggle={() => update(hw, { done: false })} subjectColor={subjectColor(hw.subject, subjects, customColors)} onDelete={() => deleteHomework(hw)} onEdit={() => openEdit(hw)} />
+                <HomeworkRow key={hw.id} hw={hw} uid={user?.uid} inBubble={!!bubbleId} done onToggle={() => update(hw, { done: false })} subjectColor={subjectColor(hw.subject, subjects, customColors)} onDelete={() => deleteHomework(hw)} onEdit={() => openEdit(hw)} />
               ))}
             </AnimatePresence>
           </div>
@@ -191,6 +198,29 @@ export default function Hausaufgaben() {
               </button>
             )}
           </div>
+          {canChooseVisibility && (
+            <div>
+              <span className="mb-2 block text-sm font-medium text-[var(--color-ink-dim)]">Wer sieht das?</span>
+              <div className="flex gap-1 rounded-full bg-[var(--color-surface-2)] p-1">
+                {[
+                  [false, 'Ganze Bubble'],
+                  [true, 'Nur ich'],
+                ].map(([value, label]) => (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-pressed={onlyMe === value}
+                    onClick={() => setOnlyMeChoice(value)}
+                    className={`flex-1 rounded-full py-2 text-sm font-semibold transition-colors ${
+                      onlyMe === value ? 'bg-[var(--color-accent)] text-black' : 'text-[var(--color-ink-faint)]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <Button type="submit" className="mt-2 w-full">
             {editingId ? 'Speichern' : 'Hinzufügen'}
           </Button>
@@ -229,7 +259,7 @@ function CheckSparks() {
   )
 }
 
-function HomeworkRow({ hw, uid, done, subjectColor, onToggle, onDelete, onEdit }) {
+function HomeworkRow({ hw, uid, inBubble, done, subjectColor, onToggle, onDelete, onEdit }) {
   return (
     <motion.div
       layout
@@ -288,6 +318,7 @@ function HomeworkRow({ hw, uid, done, subjectColor, onToggle, onDelete, onEdit }
         {hw.shared && hw.addedBy !== uid && hw.addedByName && (
           <p className="text-[11px] text-[var(--color-ink-faint)]">von {hw.addedByName}</p>
         )}
+        {inBubble && !hw.shared && <p className="text-[11px] text-[var(--color-ink-faint)]">🔒 Nur ich</p>}
         {hw.sketch && hw.sketch.length > 0 ? (
           <SketchThumbnail strokes={strokesFromFirestore(hw.sketch)} className={`h-8 w-24 ${done ? 'opacity-50' : ''}`} />
         ) : (

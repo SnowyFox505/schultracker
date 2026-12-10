@@ -136,8 +136,19 @@ export default function Hausaufgaben() {
 
       <Sheet open={open} onClose={() => setOpen(false)} title={editingId ? 'Hausaufgabe bearbeiten' : 'Neue Hausaufgabe'}>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          {subjects.length > 0 && (
-            <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2">
+              {/* always offered, not a subject of its own, so it can't be removed */}
+              <button
+                type="button"
+                onClick={() => setSubject('')}
+                className="rounded-full px-3.5 py-2 text-sm font-medium transition-transform active:scale-95"
+                style={{
+                  background: subject === '' ? 'var(--color-accent)' : 'var(--color-surface-2)',
+                  color: subject === '' ? '#0a0a0f' : 'var(--color-ink-dim)',
+                }}
+              >
+                Allgemein
+              </button>
               {subjects.map((s) => (
                 <button
                   key={s.id}
@@ -152,8 +163,7 @@ export default function Hausaufgaben() {
                   {s.name}
                 </button>
               ))}
-            </div>
-          )}
+          </div>
           <div>
             <span className="mb-2 block text-sm font-medium text-[var(--color-ink-dim)]">Aufgabe</span>
             <div className="mb-3 flex gap-1 rounded-full bg-[var(--color-surface-2)] p-1">

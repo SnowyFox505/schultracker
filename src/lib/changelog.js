@@ -7,6 +7,7 @@ export const CHANGELOG = [
     items: [
       'Auf dem iPad gibt es jetzt statt der Seitenleiste die schwebende Glas-Leiste, mit allen Bereichen',
       'In der Bubble kannst du bei Hausaufgaben „Nur ich“ wählen',
+      'Hausaufgaben gehen auch ohne Fach: „Allgemein“ steht immer zur Auswahl',
     ],
   },
   {

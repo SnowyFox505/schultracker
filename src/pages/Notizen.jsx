@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useCollection } from '../lib/useCollection'
 import { useSavedToast } from '../lib/useSavedToast'
@@ -21,7 +22,12 @@ export default function Notizen() {
   const { profile } = useAuth()
   const { items, add, update, remove, restore } = useCollection('notes', { order: 'createdAt', direction: 'desc' })
   const { toast, guard, removeWithUndo } = useFeedback()
-  const [open, setOpen] = useState(false)
+  // "?neu=1" (from the Home shortcuts) opens the form right away
+  const [params, setParams] = useSearchParams()
+  const [open, setOpen] = useState(() => params.has('neu'))
+  useEffect(() => {
+    if (!open && params.has('neu')) setParams({}, { replace: true })
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
   const [editingId, setEditingId] = useState(null)
   const [text, setText] = useState('')
   const [mode, setMode] = useState('text')

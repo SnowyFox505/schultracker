@@ -55,6 +55,10 @@ Hooks: homework and tests go through `useSharedList` (wrapped by `useHomework` /
 
 Logic in `lib/bubble.js`, UI in `pages/Bubble.jsx` and `components/BubbleShare.jsx`. Schedule sharing is a one-time snapshot copy; importing replaces own lessons and breaks but keeps own `schoolStart`/`schoolEnd`. On leave, `settleProjects` runs first; the last member deletes the Bubble. Don't add `projects` to the blanket per-subcollection delete: its read rule is per document, so an unfiltered read fails with `permission-denied`. Project queries use two `where`s (`toAll`, `visibleTo`) for the same reason.
 
+### Home
+
+Phones always show the classic page. From 768 px up there are three presets, stored per device in `lib/homeLayout.js`: `original` (classic), `new` (default) and `custom` (the user's own). Data comes once from `lib/useHomeData.js`; widgets live in `components/home/widgets.jsx` (add new ones to `WIDGETS`) and `WidgetGrid.jsx` stacks them into columns using measured heights, so don't give widgets fixed heights. While the "Offene Aufgaben" widget is on the page, "Steht an" leaves homework out.
+
 ### Lesson times
 
 Computed, not stored: `lib/periods.js` walks periods from `schoolStart` (default 07:50), 45 minutes each plus configured breaks. **`api/cron-notify.js` has its own copy of `computePeriods`**; change both. `schoolEnd.{day}` overrides "day is over" on Home and in the cron job.

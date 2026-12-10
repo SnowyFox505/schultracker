@@ -1,6 +1,18 @@
 // Newest first. Add an entry (and bump package.json's version) with every production deploy.
 export const CHANGELOG = [
   {
+    version: '4.17.0',
+    date: '10.12.2026',
+    title: 'Neue Startseite für iPad und Computer',
+    items: [
+      'Mehr auf einen Blick: Tagesplan mit Tests und Terminen, Aufgaben zum direkt Abhaken und die nächsten 7 Tage',
+      'Oben rechts auf „Anpassen“: Original, Neu oder Eigenes wählen',
+      'Bei „Eigenes“ ziehst du Widgets am Titel, änderst Breite und Größe, entfernst sie oder holst neue dazu',
+      'Neue Widgets: Schulschluss, Countdown, Uhr, letzte Notizen und Verknüpfungen',
+      'Am Handy bleibt die Startseite wie gewohnt',
+    ],
+  },
+  {
     version: '4.16.1',
     date: '10.12.2026',
     title: 'Glas-Streifen in der Seitenleiste',

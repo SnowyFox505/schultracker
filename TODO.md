@@ -96,5 +96,12 @@ Mittel:
 - [x] (4.16.0) Hausaufgaben: Sichtbarkeit wählbar (ganze Bubble = Standard, nur ich). "Bestimmte Personen" bewusst nicht gebaut (Leopold, 10.12.2026)
 
 Groß / erst besprechen:
-- [ ] Startseite am Desktop wirkt leer: Ränder füllen, evtl. anpassbare Widgets
+- [x] (4.17.0) Startseite am Desktop wirkt leer: Ränder füllen, evtl. anpassbare Widgets
 - [ ] Idee: KI zum Lernen
+
+## Neu (10.12.2026, abends)
+
+- [ ] Lernmodus für später: Vollbild für die Hausaufgabenzeit (große Uhr, heutige Aufgaben abhaken, Lern-Timer 25/5, kleiner Hinweis auf morgen, Animation wenn alles erledigt ist). Unabhängig vom Home-Umbau.
+- [x] (4.17.0) Home am Desktop/iPad, Schritt 1: neues Standard-Layout in drei Spalten (links nächste Stunde + 3 Kacheln, Mitte Steht an, rechts Tages-Zeitleiste)
+- [x] (4.17.0) Home, Schritt 2: Widgets selbst hinzufügen, verschieben, Größe ändern, pro Gerät
+- [ ] Verschieben der Widgets mit dem Finger auf dem echten iPad prüfen

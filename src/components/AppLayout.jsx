@@ -13,9 +13,12 @@ import UpdateBanner from './UpdateBanner'
 import { useAuth } from '../context/AuthContext'
 import { useSpinNavigate } from '../lib/useSpinNavigate'
 import { useDesignSync } from '../lib/design'
+import { useHomeLayout } from '../lib/homeLayout'
 
 export default function AppLayout() {
   const location = useLocation()
+  // the new Home layouts use the whole width of a big screen
+  const roomy = useHomeLayout().preset !== 'original' && location.pathname === '/'
   // Remembering *which* page is scrolled resets this by itself on navigation.
   const [scrolledPath, setScrolledPath] = useState(null)
   const scrolled = scrolledPath === location.pathname
@@ -66,7 +69,7 @@ export default function AppLayout() {
         onScroll={(e) => setScrolledPath(e.currentTarget.scrollTop > 24 ? location.pathname : null)}
         className="flex min-w-0 flex-1 flex-col overflow-y-auto desk:overflow-visible"
       >
-        <div className="mx-auto w-full max-w-md px-5 pb-[calc(5.5rem+var(--nav-gap))] pt-[calc(env(safe-area-inset-top)+1.5rem)] md:max-w-3xl md:px-10 desk:pb-16 md:pt-[calc(env(safe-area-inset-top)+3rem)] lg:max-w-5xl xl:max-w-6xl">
+        <div className={`mx-auto w-full max-w-md px-5 pb-[calc(5.5rem+var(--nav-gap))] pt-[calc(env(safe-area-inset-top)+1.5rem)] md:max-w-3xl md:px-10 desk:pb-16 md:pt-[calc(env(safe-area-inset-top)+3rem)] lg:max-w-5xl ${roomy ? 'xl:max-w-[98rem]' : 'xl:max-w-6xl'}`}>
           <AnimatePresence mode="wait">
             <div key={location.pathname}>
               <Outlet />

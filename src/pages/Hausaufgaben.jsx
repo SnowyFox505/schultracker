@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useHomework } from '../lib/useHomework'
 import { useSchedule } from '../lib/useSchedule'
@@ -24,7 +25,12 @@ export default function Hausaufgaben() {
   const { items, add, update, remove, restore, setOnlyMe, bubbleId } = useHomework()
   const { toast, guard, removeWithUndo } = useFeedback()
   const { lessons } = useSchedule()
-  const [open, setOpen] = useState(false)
+  // "?neu=1" (from the Home shortcuts) opens the form right away
+  const [params, setParams] = useSearchParams()
+  const [open, setOpen] = useState(() => params.has('neu'))
+  useEffect(() => {
+    if (!open && params.has('neu')) setParams({}, { replace: true })
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
   const [editingId, setEditingId] = useState(null)
   const [subject, setSubject] = useState('')
   const [title, setTitle] = useState('')

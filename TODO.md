@@ -83,3 +83,18 @@ Gesammelt aus mehreren Tagen Notizen in der App selbst (Notizen-Tab), am 2026-09
 - Bubble v1 ist gebaut (Hausaufgaben teilen per Code); Verlassen/Account-Löschen räumen auf; QR-Beitritt gebaut; Migration alter Hausaufgaben gebaut.
 
 - Das "Bubble"-Feature (geteilte Hausaufgaben) selbst ist separat geplant, siehe `~/.claude/plans/synchronous-waddling-cloud.md` bzw. den Abschnitt dazu in `CLAUDE.md`. Die neuen Bubble-Erweiterungsideen (QR-Beitritt, Push-Benachrichtigungen) oben sind spätere Ausbaustufen davon, nicht Teil des ursprünglichen v1-Scopes.
+
+## Neu aus den App-Notizen (10.12.2026)
+
+Klein:
+- [x] (4.15.0) Projekte: Titel nachträglich bearbeiten
+- [x] (4.15.0) Bubble-Kugel passt ihre Farben dem gewählten Design an (aktuell fest orange)
+- [x] (4.15.0) Alte Tests automatisch löschen (2 Tage nach dem Datum), Schalter in den Einstellungen, standardmäßig an, Prüfung beim App-Öffnen, ohne "Rückgängig"-Meldung
+
+Mittel:
+- [ ] Glas-Leiste auch auf dem iPad (vielleicht auch Desktop)
+- [ ] Hausaufgaben: Sichtbarkeit wählbar wie bei Projekten (ganze Bubble = Standard, nur ich, bestimmte Personen) — braucht neue `firestore.rules`, erst Plan + Absprache
+
+Groß / erst besprechen:
+- [ ] Startseite am Desktop wirkt leer: Ränder füllen, evtl. anpassbare Widgets
+- [ ] Idee: KI zum Lernen

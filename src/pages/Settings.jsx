@@ -7,7 +7,7 @@ import PageTransition from '../components/PageTransition'
 import PageTitle from '../components/PageTitle'
 import { TILE, PRESS } from '../lib/tile'
 import { DESIGNS } from '../lib/design'
-import { BubbleIcon } from '../components/navIcons'
+import { BubbleIcon, ClockIcon } from '../components/navIcons'
 
 const svg = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }
 
@@ -85,6 +85,7 @@ export default function Settings() {
         <Row i={2} to="/projekte" icon={<ProjectIcon />} title="Projekte" hint="Eigener Bereich pro Schulprojekt" />
         <Row i={3} to="/bubble" icon={<BubbleIcon />} title="Bubble" hint={bubbleLabel} />
         <Row i={4} to="/einstellungen/app" icon={<RefreshIcon />} title="App aktualisieren" hint="Neueste Version holen" />
+        <Row wide i={5} to="/einstellungen/tests" icon={<ClockIcon />} title="Alte Tests" hint={profile?.autoDeleteTests !== false ? 'Werden automatisch gelöscht' : 'Bleiben in der Liste'} />
         <Row wide i={5} to="/einstellungen/neuigkeiten" icon={<SparkIcon />} title="Was ist neu" hint={`Version ${__APP_VERSION__}`} />
         <Row wide i={6} to="/einstellungen/account" icon={<UserIcon />} title="Account" hint="Abmelden, Konto löschen" />
       </div>

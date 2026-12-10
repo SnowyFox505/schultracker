@@ -64,6 +64,8 @@ Real per-period start/end times are *computed*, not hardcoded: `src/lib/periods.
 
 Subject colors are resolved via `colorFor(colorId, customColors)` in `src/lib/constants.js` (`SUBJECT_COLORS` are the built-ins; `customColors` come from the user's profile) — always pass the user's `customColors` alongside, since users can add their own via `ColorPicker`.
 
+Old tests/Termine are removed 2 days after their date when `useTests()` runs (`profile.autoDeleteTests`, default on, toggle in `/einstellungen/tests`): private ones are deleted, Bubble ones only hidden for that user.
+
 Account deletion (`src/lib/deleteAccount.js`) hardcodes the list of subcollections to wipe (`SUBCOLLECTIONS = ['schedule', 'homework', 'tests', 'notes']`) — keep it in sync when adding a new per-user collection.
 
 ### Layout shell (`src/components/AppLayout.jsx`)

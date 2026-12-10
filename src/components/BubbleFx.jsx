@@ -1,11 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
+import { GLASS_BG, GLASS_BORDER, NAME_PILL, RIM, RIM_MASK, SHINE_BIG, glassShadow, tint } from '../lib/bubbleLook'
 
-const GLASS_BG =
-  'radial-gradient(circle at 50% 50%, rgba(255,200,140,0.42) 0%, rgba(255,150,70,0.6) 50%, rgba(255,115,40,0.82) 85%, rgba(255,150,80,0.95) 100%)'
-const GLASS_SHADOW = '0 0 70px 8px rgba(255,122,48,0.4), inset 0 0 26px rgba(255,200,150,0.35)'
-const RIM = 'conic-gradient(from 0deg, #ffb37a, #ffe3a8, #b8f0ff, #d9b8ff, #ffb0c8, #ffb37a)'
-const RIM_MASK = 'radial-gradient(circle, transparent 52%, #000 94%)'
+const GLASS_SHADOW = glassShadow('0 0 70px 8px')
 const DURATION = { create: 4, join: 4.4, leave: 4.6 }
 
 // Full-screen big moments for the Bubble: "create" spells out the join code inside a growing bubble,
@@ -50,7 +47,7 @@ export default function BubbleFx({ mode, code = '', name = '', names = [], onDon
       </div>
 
       <motion.p
-        className="relative mt-10 text-center font-[var(--font-display)] text-2xl font-extrabold text-white"
+        className="relative mt-10 text-center font-[var(--font-display)] text-2xl font-extrabold text-[#fff]"
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: textDelay, duration: 0.6 }}
@@ -58,7 +55,7 @@ export default function BubbleFx({ mode, code = '', name = '', names = [], onDon
         {title}
       </motion.p>
       <motion.p
-        className="relative mt-2 text-sm text-[var(--color-ink-dim)]"
+        className="relative mt-2 text-sm text-[#bcbac2]"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: textDelay + 0.35, duration: 0.6 }}
@@ -75,7 +72,7 @@ function Orb({ animate, transition }) {
     <motion.div className="absolute inset-0" initial={{ scale: 0, opacity: 0 }} animate={animate} transition={transition}>
       <div
         className="absolute inset-0 rounded-full"
-        style={{ background: GLASS_BG, boxShadow: GLASS_SHADOW, border: '1px solid rgba(255,215,180,0.45)' }}
+        style={{ background: GLASS_BG, boxShadow: GLASS_SHADOW, border: GLASS_BORDER }}
       />
       <motion.div
         className="absolute inset-0 rounded-full opacity-90 mix-blend-screen"
@@ -83,9 +80,9 @@ function Orb({ animate, transition }) {
         animate={{ rotate: 360 }}
         transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
       />
-      <div className="absolute left-[14%] top-[10%] h-[22%] w-[38%] -rotate-[32deg] rounded-full bg-gradient-to-b from-white/70 to-white/5 blur-[6px]" />
-      <div className="absolute left-[24%] top-[32%] h-[5%] w-[5%] rounded-full bg-white/60 blur-[2px]" />
-      <div className="absolute bottom-[9%] right-[16%] h-[10%] w-[24%] rotate-[-38deg] rounded-full bg-white/25 blur-[5px]" />
+      <div className="absolute left-[14%] top-[10%] h-[22%] w-[38%] -rotate-[32deg] rounded-full blur-[6px]" style={{ background: SHINE_BIG }} />
+      <div className="absolute left-[24%] top-[32%] h-[5%] w-[5%] rounded-full bg-[#fff9] blur-[2px]" />
+      <div className="absolute bottom-[9%] right-[16%] h-[10%] w-[24%] rotate-[-38deg] rounded-full bg-[#ffffff40] blur-[5px]" />
     </motion.div>
   )
 }
@@ -99,7 +96,7 @@ function Gather({ count = 18, duration = 0.9, delay = 0 }) {
     return (
       <motion.span
         key={i}
-        className="absolute h-1.5 w-1.5 rounded-full bg-[var(--color-accent-2)] shadow-[0_0_10px_#ff7c3a]"
+        className="absolute h-1.5 w-1.5 rounded-full bg-[var(--color-accent-2)] shadow-[0_0_10px_var(--color-accent)]"
         initial={{ x: Math.cos(angle) * d, y: Math.sin(angle) * d, opacity: 0 }}
         animate={{ x: 0, y: 0, opacity: [0, 1, 1, 0], scale: [1, 1, 0.4] }}
         transition={{ duration, delay: delay + stagger, ease: 'easeIn' }}
@@ -114,13 +111,13 @@ function Burst({ delay }) {
     <>
       <motion.div
         className="absolute h-24 w-24 rounded-full"
-        style={{ background: 'radial-gradient(circle, #fff 0%, #ffd9a8 35%, rgba(255,122,48,0) 70%)' }}
+        style={{ background: `radial-gradient(circle, #fff 0%, color-mix(in srgb, var(--color-accent-2) 55%, #fff) 35%, ${tint('var(--color-accent)', 0)} 70%)` }}
         initial={{ scale: 0, opacity: 0 }}
         animate={{ scale: [0, 6], opacity: [0, 1, 0] }}
         transition={{ delay, duration: 0.55, ease: 'easeOut', times: [0, 0.25, 1] }}
       />
       <motion.span
-        className="absolute h-64 w-64 rounded-full border-2 border-[#ffb347] shadow-[0_0_30px_#ffb347]"
+        className="absolute h-64 w-64 rounded-full border-2 border-[var(--color-accent-2)] shadow-[0_0_30px_var(--color-accent-2)]"
         initial={{ scale: 0.3, opacity: 0 }}
         animate={{ scale: [0.3, 0.3, 2.6], opacity: [0, 0.9, 0] }}
         transition={{ delay, duration: 1.2, ease: 'easeOut', times: [0, 0.01, 1] }}
@@ -163,7 +160,7 @@ function RisingBubbles({ delay, count = 10 }) {
     return (
       <motion.span
         key={i}
-        className="absolute rounded-full border border-white/40 bg-white/10"
+        className="absolute rounded-full border border-[#fff6] bg-[#ffffff1a]"
         style={{ width: size, height: size, left: `${8 + ((i * 37) % 84)}%`, bottom: '-6%' }}
         initial={{ y: 0, opacity: 0 }}
         animate={{ y: -330 - (i % 4) * 40, opacity: [0, 0.8, 0] }}
@@ -185,7 +182,7 @@ function CreateScene({ code }) {
       <Gather />
       <Burst delay={0.75} />
       <Orb animate={{ scale: [0, 0.3, 1.12, 0.96, 1], opacity: 1 }} transition={{ duration: 1.6, delay: 0.85, ease: 'easeOut' }} />
-      <div className="relative flex gap-2 font-[var(--font-display)] text-4xl font-extrabold tracking-widest text-white drop-shadow">
+      <div className="relative flex gap-2 font-[var(--font-display)] text-4xl font-extrabold tracking-widest text-[#fff] drop-shadow">
         {code.split('').map((ch, i) => (
           <motion.span
             key={i}
@@ -219,7 +216,8 @@ function JoinScene({ name, others }) {
       {others.slice(0, 2).map((other, i) => (
         <motion.span
           key={other + i}
-          className="absolute rounded-full bg-white/85 px-3.5 py-1.5 text-sm font-bold text-[#7a2f08] shadow-lg"
+          className="absolute rounded-full px-3.5 py-1.5 text-sm font-bold shadow-lg"
+          style={NAME_PILL}
           initial={{ opacity: 0, scale: 0.4, x: OTHER_SPOTS[i].x[0], y: OTHER_SPOTS[i].y[0] }}
           animate={{ opacity: 1, scale: 1, x: OTHER_SPOTS[i].x, y: OTHER_SPOTS[i].y }}
           transition={{
@@ -233,7 +231,8 @@ function JoinScene({ name, others }) {
         </motion.span>
       ))}
       <motion.span
-        className="relative rounded-full bg-white/90 px-5 py-2 text-lg font-bold text-[#7a2f08] shadow-xl"
+        className="relative rounded-full px-5 py-2 text-lg font-bold shadow-xl"
+        style={NAME_PILL}
         initial={{ y: 320, opacity: 0, scale: 0.5, rotate: -12 }}
         animate={{ y: 0, opacity: 1, scale: 1, rotate: 0 }}
         transition={{ type: 'spring', stiffness: 120, damping: 12, delay: 1 }}
@@ -254,7 +253,8 @@ function LeaveScene({ name }) {
         transition={{ duration: 2.6, delay: 0.1, times: [0, 0.22, 0.34, 0.5, 0.64, 0.82, 1], ease: 'easeInOut' }}
       />
       <motion.span
-        className="relative rounded-full bg-white/90 px-5 py-2 text-lg font-bold text-[#7a2f08] shadow-xl"
+        className="relative rounded-full px-5 py-2 text-lg font-bold shadow-xl"
+        style={NAME_PILL}
         initial={{ scale: 0, opacity: 0 }}
         animate={{ scale: [0, 1, 1, 1], y: [0, 0, 0, -220], x: [0, 0, 0, 40], opacity: [0, 1, 1, 0], rotate: [0, 0, 0, 14] }}
         transition={{ duration: 2.9, delay: 0.5, times: [0, 0.2, 0.7, 1] }}

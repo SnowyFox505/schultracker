@@ -99,7 +99,7 @@ export default function ProjektDetail() {
           {project.emoji || '📁'}
         </span>
         <div className="min-w-0 flex-1">
-          <h1 className="break-words text-2xl font-extrabold leading-tight md:text-3xl">{project.name}</h1>
+          <Title key={project.id} project={project} editable={editable} update={update} />
           <p className="mt-0.5 text-sm text-[var(--color-ink-faint)]">
             {project.archived ? `Archiv, von ${project.archivedFrom || 'jemandem'}, nur lesen` : dueLabel(project.dueDate)}
             {!project.archived && project.shared && !isOwner && ` · von ${project.ownerName}`}
@@ -230,6 +230,59 @@ export default function ProjektDetail() {
         )}
       </AnimatePresence>
     </PageTransition>
+  )
+}
+
+// Tap the title to rename; Enter or leaving the field saves, Escape or an empty name keeps the old one.
+function Title({ project, editable, update }) {
+  const [draft, setDraft] = useState(null)
+  const cancelled = useRef(false)
+  const look = 'text-2xl font-extrabold leading-tight md:text-3xl'
+
+  function finish() {
+    const name = (draft || '').trim()
+    if (!cancelled.current && name && name !== project.name) update(project, { name })
+    setDraft(null)
+  }
+
+  if (!editable) return <h1 className={`break-words ${look}`}>{project.name}</h1>
+
+  if (draft === null) {
+    return (
+      <h1 className={look}>
+        <button
+          type="button"
+          onClick={() => {
+            cancelled.current = false
+            setDraft(project.name)
+          }}
+          aria-label={`Titel „${project.name}“ bearbeiten`}
+          className="max-w-full break-words text-left active:opacity-70"
+        >
+          {project.name}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-2 inline-block text-[var(--color-ink-faint)]">
+            <path d="M4 20h4L19 9l-4-4L4 16v4Z" />
+          </svg>
+        </button>
+      </h1>
+    )
+  }
+
+  return (
+    <input
+      autoFocus
+      value={draft}
+      maxLength={60}
+      aria-label="Titel"
+      enterKeyHint="done"
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={finish}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') cancelled.current = true
+        if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur()
+      }}
+      className={`w-full border-b-2 border-[var(--color-accent)] bg-transparent outline-none ${look}`}
+    />
   )
 }
 

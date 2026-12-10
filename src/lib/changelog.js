@@ -1,6 +1,16 @@
 // Newest first. Add an entry (and bump package.json's version) with every production deploy.
 export const CHANGELOG = [
   {
+    version: '4.15.0',
+    date: '10.12.2026',
+    title: 'Aufgeräumt',
+    items: [
+      'Tests und Termine werden 2 Tage nach ihrem Datum automatisch gelöscht. Abschalten: Einstellungen → Alte Tests',
+      'Projekte: Titel antippen und umbenennen',
+      'Die Bubble nimmt jetzt die Farben deines Designs an',
+    ],
+  },
+  {
     version: '4.14.0',
     date: '02.12.2026',
     title: 'Fünf Designs zur Auswahl',

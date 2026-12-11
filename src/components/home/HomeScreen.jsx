@@ -112,7 +112,7 @@ export default function HomeScreen({ data }) {
                 {width >= 1000 && (
                   <Segments label="Spalten" value={custom.cols} options={[[2, '2 Spalten'], [3, '3 Spalten']]} onChange={(cols) => setCustom({ ...custom, cols })} />
                 )}
-                <button type="button" data-tour="add-widget" onClick={() => setAdding(true)} className="min-h-10 rounded-full bg-[var(--color-surface-2)] px-4 text-sm font-semibold">
+                <button type="button" data-tour="add-widget" onClick={() => !touring && setAdding(true)} className="min-h-10 rounded-full bg-[var(--color-surface-2)] px-4 text-sm font-semibold">
                   + Widget
                 </button>
               </>

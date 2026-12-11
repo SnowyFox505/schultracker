@@ -7,6 +7,7 @@ export const CHANGELOG = [
     items: [
       'Auf iPad und Computer zeigt dir eine einmalige Einführung, wie du die Startseite anpasst',
       'Voreingestellt ist wieder die gewohnte Ansicht „Original“',
+      'Während der Einführung öffnet „+ Widget“ kein Fenster mehr',
     ],
   },
   {

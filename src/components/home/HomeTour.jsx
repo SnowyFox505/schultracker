@@ -106,6 +106,8 @@ export default function HomeTour({ onFinish, onSkip }) {
       ].map((style, i) => (
         <div key={i} className="fixed z-[70]" style={style} />
       ))}
+      {/* explanations are only for looking at: the lit area takes no taps either */}
+      {!step.tap && !last && <div className="fixed z-[70]" style={{ top: box.top, left: box.left, width: box.width, height: box.height }} />}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed z-[70] rounded-3xl border-2 border-[var(--color-accent)] transition-all duration-300"

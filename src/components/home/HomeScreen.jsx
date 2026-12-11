@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { HeroCard, StatChip, UpcomingTile, Section, EmptyNote, shortDue } from './pieces'
 import WidgetGrid from './WidgetGrid'
 import HomeTour from './HomeTour'
+import { PhoneEditor, PhoneWidgets } from './PhoneHome'
 import { WIDGETS } from './widgets'
 import PageTransition from '../PageTransition'
 import ActionToast from '../ActionToast'
@@ -11,7 +12,7 @@ import { TaskIcon, ClockIcon, GridIcon, ProjectIcon } from '../navIcons'
 import { useAuth } from '../../context/AuthContext'
 import { useFeedback } from '../../lib/useFeedback'
 import { useMediaQuery } from '../../lib/useMediaQuery'
-import { GAP, PRESETS, arrange, columnsFor, setCustom, setPreset, startFrom, useHomeLayout } from '../../lib/homeLayout'
+import { GAP, PRESETS, arrange, columnsFor, setCustom, setPreset, startFrom, useHomeLayout, setPhoneItems, usePhoneLayout } from '../../lib/homeLayout'
 import { daysUntil } from '../../lib/projects'
 import { subjectColor } from '../../lib/constants'
 import { TILE, PRESS } from '../../lib/tile'
@@ -23,10 +24,16 @@ const PRESET_NAMES = [
 ]
 
 export default function HomeScreen({ data }) {
-  // phones always get the original page; the layouts are for iPad and computer
+  // phones have their own one-column layout; the presets are for iPad and computer
   const wide = useMediaQuery('(width >= 48rem)')
   const { preset, custom } = useHomeLayout()
-  const [editingWanted, setEditing] = useState(false)
+  const phone = usePhoneLayout()
+  // "Aussehen" in the settings links here with ?anpassen=1
+  const [params, setParams] = useSearchParams()
+  const [editingWanted, setEditing] = useState(() => params.has('anpassen'))
+  useEffect(() => {
+    if (params.has('anpassen')) setParams({}, { replace: true })
+  }, [params, setParams])
   const [adding, setAdding] = useState(false)
   const [width, setWidth] = useState(0)
   const { toast, removeWithUndo } = useFeedback()
@@ -34,7 +41,7 @@ export default function HomeScreen({ data }) {
   const { profile, justOnboarded, updateUserProfile } = useAuth()
   // the introduction to "Anpassen": null, { before: preset } while it runs, or 'done'
   const [tour, setTour] = useState(null)
-  const tourDue = wide && profile && !profile.homeTourSeen && !justOnboarded
+  const tourDue = wide && profile && !profile.homeTourSeen && !justOnboarded && !editingWanted
 
   // once per account, not per device: noted as seen as soon as it appears
   if (tourDue && !tour) setTour({ before: preset })
@@ -53,7 +60,8 @@ export default function HomeScreen({ data }) {
   }
 
   const editing = wide && editingWanted
-  const classic = !wide || preset === 'original'
+  const phoneEditing = !wide && editingWanted
+  const classic = preset === 'original'
   const layout = preset === 'custom' ? custom : PRESETS.new
   const canEdit = editing && preset === 'custom'
 
@@ -81,6 +89,15 @@ export default function HomeScreen({ data }) {
     setCustom({ ...custom, items: [...custom.items, { id, x, w: 1, size: 'm' }] })
     setAdding(false)
     setTimeout(() => document.querySelector(`[data-widget="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 350)
+  }
+
+  function removeFromPhone(id) {
+    const before = phone.items
+    removeWithUndo(
+      'Entfernt',
+      () => setPhoneItems(before.filter((x) => x !== id)),
+      () => setPhoneItems(before)
+    )
   }
 
   const missing = custom ? Object.keys(WIDGETS).filter((id) => !custom.items.some((i) => i.id === id)) : []
@@ -144,7 +161,26 @@ export default function HomeScreen({ data }) {
           </div>
         )}
 
-        {classic ? (
+        {phoneEditing && <PhoneEditor preset={phone.preset} items={phone.items} sizes={phone.sizes} onDone={() => setEditing(false)} onRemove={removeFromPhone} />}
+
+        {!wide ? (
+          !phoneEditing && (
+            <>
+              {phone.preset === 'custom' ? <PhoneWidgets items={phone.items} sizes={phone.sizes} data={widgetData} /> : <Classic data={data} />}
+              <button
+                type="button"
+                onClick={() => {
+                  setEditing(true)
+                  document.querySelector('h1')?.scrollIntoView({ block: 'end' })
+                }}
+                className={`mt-5 flex min-h-12 w-full items-center justify-center gap-2 text-sm font-semibold text-[var(--color-ink-dim)] ${TILE} ${PRESS}`}
+              >
+                <GridIcon />
+                Startseite anpassen
+              </button>
+            </>
+          )
+        ) : classic ? (
           <Classic data={data} />
         ) : (
           <>
@@ -211,7 +247,7 @@ function Segments({ label, tour, value, options, onChange }) {
   )
 }
 
-// The page as it was before there were layouts; also what phones show.
+// The page as it was before there were layouts.
 function Classic({ data }) {
   const { hero, periodRange, customColors, subjects, upcoming, openHomework, nextTest } = data
   return (

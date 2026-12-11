@@ -57,7 +57,7 @@ Logic in `lib/bubble.js`, UI in `pages/Bubble.jsx` and `components/BubbleShare.j
 
 ### Home
 
-Phones always show the classic page. From 768 px up there are three presets, stored per device in `lib/homeLayout.js`: `original` (classic, default), `new` and `custom` (the user's own). `HomeTour.jsx` introduces them once per account (`profile.homeTourSeen`). Data comes once from `lib/useHomeData.js`; widgets live in `components/home/widgets.jsx` (add new ones to `WIDGETS`) and `WidgetGrid.jsx` stacks them into columns using measured heights, so don't give widgets fixed heights. While the "Offene Aufgaben" widget is on the page, "Steht an" leaves homework out.
+Phones have their own one-column layout (`original` default or `custom`; `PhoneHome.jsx`, `phoneWidgets.jsx`). From 768 px up there are three presets, stored per device in `lib/homeLayout.js`: `original` (classic, default), `new` and `custom` (the user's own). `HomeTour.jsx` introduces them once per account (`profile.homeTourSeen`). Data comes once from `lib/useHomeData.js`; widgets live in `components/home/widgets.jsx` (add new ones to `WIDGETS`) and `WidgetGrid.jsx` stacks them into columns using measured heights, so don't give widgets fixed heights. While the "Offene Aufgaben" widget is on the page, "Steht an" leaves homework out.
 
 ### Lesson times
 
@@ -87,6 +87,7 @@ Learned on real devices; don't change without testing on one (emulators don't re
 - Don't await Firestore writes in the UI (they hang offline): pass them to `guard()` from `useFeedback()` and render `<ActionToast>`. Deletes use `removeWithUndo()` + `restore()`.
 - Pages: `PageTransition` around content, `PageTitle` for headings; `Fab`, `Sheet`, toasts and full-screen overlays go *outside* `PageTransition` (its transform breaks `position: fixed`).
 - New settings area: subpage under `/einstellungen/…` in a `SubPage`, plus a row in `Settings.jsx`.
+- A device can override the account's design (`designOwn` in localStorage).
 - Five designs via `data-design` on `<html>` (`lib/design.js`, `index.css`; default `glut`). Use the CSS variables, not fixed orange. `lagune` is light and remaps `--color-white` to dark ink, so use a literal `#fff` where something must stay white.
 - Don't use the `text-base` class (the `--color-base` token makes the text background-coloured).
 - Animations come in two tiers: big multi-second moments (intro, logout, delete, Bubble, update) and sub-second feedback. A timed overlay must run its timer once on mount and read `onDone` through a ref, or parent re-renders restart it.

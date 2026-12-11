@@ -1,6 +1,19 @@
 // Newest first. Add an entry (and bump package.json's version) with every production deploy.
 export const CHANGELOG = [
   {
+    version: '4.17.2',
+    date: '11.12.2026',
+    title: 'Design-Update, jetzt auch fürs Handy',
+    items: [
+      'Startseite am Handy selbst bauen: ganz unten auf „Startseite anpassen“',
+      'Neue Handy-Felder: Jetzt und danach, Einpacken und kleine Kacheln',
+      'Neu für alle Geräte: Wochenplan und Kalender',
+      'Fast alle Felder gibt es jetzt in Klein, Mittel und Groß',
+      'Design für alle Geräte oder nur für dieses (Einstellungen → Aussehen)',
+      'Einstellungen aufgeräumt: Konto über deine Profilkarte, Neues und alte Tests unter „App“',
+    ],
+  },
+  {
     version: '4.17.1',
     date: '10.12.2026',
     title: 'Kurze Einführung zum Anpassen',

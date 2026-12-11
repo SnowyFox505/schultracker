@@ -28,7 +28,7 @@ export default function SettingsUpdates() {
   }
 
   return (
-    <SubPage title="Was ist neu">
+    <SubPage title="Was ist neu" back="/einstellungen/app" backLabel="App">
       {isAdmin && (
         <div className="mb-6 rounded-2xl border border-dashed border-[var(--color-border)] p-4">
           <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-[var(--color-ink-faint)]">Entwickler</p>

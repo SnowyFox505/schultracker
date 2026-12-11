@@ -84,6 +84,46 @@ function subscribe(notify) {
 
 export const useHomeLayout = () => useSyncExternalStore(subscribe, () => current)
 
+// ---- phone -------------------------------------------------------------------
+// Phones have one column: just a list of widget ids, 'original' until the user picks their own.
+const PHONE_KEY = 'homeLayoutPhone'
+const PHONE_START = ['hero', 'stats', 'upcoming', 'projects']
+
+function readPhone() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PHONE_KEY))
+    const items = Array.isArray(saved?.items) ? [...new Set(saved.items.filter((id) => typeof id === 'string'))] : PHONE_START
+    const sizes = Object.fromEntries(Object.entries(saved?.sizes || {}).filter(([, v]) => SIZES.includes(v)))
+    return { preset: saved?.preset === 'custom' ? 'custom' : 'original', items, sizes }
+  } catch {
+    return { preset: 'original', items: PHONE_START, sizes: {} }
+  }
+}
+
+let phone = readPhone()
+const phoneListeners = new Set()
+
+function writePhone(next) {
+  phone = next
+  try {
+    localStorage.setItem(PHONE_KEY, JSON.stringify(phone))
+  } catch {
+    // private mode: only lasts until the app is closed
+  }
+  phoneListeners.forEach((notify) => notify())
+}
+
+export const setPhonePreset = (preset) => writePhone({ ...phone, preset })
+export const setPhoneItems = (items) => writePhone({ ...phone, preset: 'custom', items })
+export const setPhoneSize = (id, size) => writePhone({ ...phone, sizes: { ...phone.sizes, [id]: size } })
+
+function subscribePhone(notify) {
+  phoneListeners.add(notify)
+  return () => phoneListeners.delete(notify)
+}
+
+export const usePhoneLayout = () => useSyncExternalStore(subscribePhone, () => phone)
+
 // ---- geometry ----------------------------------------------------------------
 
 export const columnsFor = (width, wanted) => Math.min(wanted, width >= 1000 ? 3 : width >= 600 ? 2 : 1)

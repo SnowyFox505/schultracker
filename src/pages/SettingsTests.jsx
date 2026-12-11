@@ -8,7 +8,7 @@ export default function SettingsTests() {
   const on = profile?.autoDeleteTests !== false
 
   return (
-    <SubPage title="Alte Tests">
+    <SubPage title="Alte Tests" back="/einstellungen/app" backLabel="App">
       <Card className="!p-4">
         <button
           type="button"

@@ -6,8 +6,8 @@ import { useAuth } from '../context/AuthContext'
 import PageTransition from '../components/PageTransition'
 import PageTitle from '../components/PageTitle'
 import { TILE, PRESS } from '../lib/tile'
-import { DESIGNS } from '../lib/design'
-import { BubbleIcon, ClockIcon } from '../components/navIcons'
+import { DESIGNS, useOwnDesign } from '../lib/design'
+import { BubbleIcon } from '../components/navIcons'
 
 const svg = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }
 
@@ -39,55 +39,46 @@ const DesignIcon = () => (
     <rect x="13" y="13" width="7.5" height="7.5" rx="2" />
   </svg>
 )
-const SparkIcon = () => (
-  <svg {...svg}>
-    <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />
-    <path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2Z" />
-  </svg>
-)
-const UserIcon = () => (
-  <svg {...svg}>
-    <circle cx="12" cy="8" r="4" />
-    <path d="M4 20c1.5-4 5-5 8-5s6.5 1 8 5" />
-  </svg>
-)
-
 export default function Settings() {
   const { user, profile } = useAuth()
   const subjectCount = (profile?.subjects || []).length
   const push = profile?.push || {}
   const pushLabel = push.enabled ? `An, ${push.homework?.time || '18:00'} Uhr` : 'Aus'
-  const designName = (DESIGNS.find((d) => d.id === profile?.design) || DESIGNS[1]).name
+  const own = useOwnDesign()
+  const designName = (DESIGNS.find((d) => d.id === (own || profile?.design)) || DESIGNS[1]).name
   const bubbleLabel = profile?.bubbleId ? `Code ${profile.bubbleId}` : 'Nicht beigetreten'
 
   return (
     <PageTransition>
       <PageTitle className="mb-6">Einstellungen</PageTitle>
 
-      <motion.div
-        {...flyIn(0)}
-        className={`relative mb-2.5 flex items-center gap-3.5 overflow-hidden p-4 ${TILE}`}
-      >
-        <Shine />
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-2)] text-lg font-extrabold text-black">
-          {(profile?.name || '?').charAt(0).toUpperCase()}
-        </span>
-        <div className="min-w-0">
-          <p className="truncate text-base font-bold" style={{ color: 'var(--color-accent)' }}>{profile?.name || 'Du'}</p>
-          <p className="truncate text-sm text-[var(--color-ink-faint)]">{user?.email}</p>
-        </div>
+      {/* the profile card is the way into the account page */}
+      <motion.div {...flyIn(0)} className="mb-2.5">
+        <Link to="/einstellungen/account" className={`relative flex items-center gap-3.5 overflow-hidden p-4 ${TILE} ${PRESS}`}>
+          <Shine />
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-2)] text-lg font-extrabold text-black">
+            {(profile?.name || '?').charAt(0).toUpperCase()}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-bold" style={{ color: 'var(--color-accent)' }}>{profile?.name || 'Du'}</span>
+            <span className="block truncate text-sm text-[var(--color-ink-faint)]">{user?.email}</span>
+            <span className="block text-xs text-[var(--color-ink-faint)]">Konto und Abmelden</span>
+          </span>
+          <span aria-hidden="true" className="text-xl text-[var(--color-ink-faint)]">›</span>
+        </Link>
       </motion.div>
 
-      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3">
-        <Row i={0} to="/einstellungen/design" icon={<DesignIcon />} title="Design" hint={designName} />
+      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
+        <Row i={0} to="/einstellungen/design" icon={<DesignIcon />} title="Aussehen" hint={designName} />
         <Row i={0} to="/einstellungen/faecher" icon={<PaletteIcon />} title="Fächer und Farben" hint={`${subjectCount} ${subjectCount === 1 ? 'Fach' : 'Fächer'}`} />
         <Row i={1} to="/einstellungen/benachrichtigungen" icon={<BellIcon />} title={'Benach­richtigungen'} hint={pushLabel} />
-        <Row i={2} to="/projekte" icon={<ProjectIcon />} title="Projekte" hint="Eigener Bereich pro Schulprojekt" />
-        <Row i={3} to="/bubble" icon={<BubbleIcon />} title="Bubble" hint={bubbleLabel} />
-        <Row i={4} to="/einstellungen/app" icon={<RefreshIcon />} title="App aktualisieren" hint="Neueste Version holen" />
-        <Row wide i={5} to="/einstellungen/tests" icon={<ClockIcon />} title="Alte Tests" hint={profile?.autoDeleteTests !== false ? 'Werden automatisch gelöscht' : 'Bleiben in der Liste'} />
-        <Row wide i={5} to="/einstellungen/neuigkeiten" icon={<SparkIcon />} title="Was ist neu" hint={`Version ${__APP_VERSION__}`} />
-        <Row wide i={6} to="/einstellungen/account" icon={<UserIcon />} title="Account" hint="Abmelden, Konto löschen" />
+        <Row i={1} to="/einstellungen/app" icon={<RefreshIcon />} title="App" hint="Update, Neues, Aufräumen" />
+      </div>
+
+      <h2 className="mb-3 mt-7 text-xs font-semibold uppercase tracking-widest text-[var(--color-ink-faint)]">Deine Bereiche</h2>
+      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
+        <Row i={2} to="/projekte" icon={<ProjectIcon />} title="Projekte" hint="Pro Schulprojekt" />
+        <Row i={2} to="/bubble" icon={<BubbleIcon />} title="Bubble" hint={bubbleLabel} />
       </div>
 
       <p className="mt-10 text-center text-xs text-[var(--color-ink-faint)]">Developer: Leopold N.</p>
@@ -96,25 +87,17 @@ export default function Settings() {
   )
 }
 
-function Row({ to, icon, title, hint, wide, i = 0 }) {
+function Row({ to, icon, title, hint, i = 0 }) {
   return (
-    <motion.div {...flyIn(i + 1)} className={wide ? 'col-span-2 min-w-0 md:col-span-3' : 'min-w-0'}>
-    <Link
-      to={to}
-      className={`flex h-full p-3.5 ${wide ? 'items-center gap-3.5' : 'flex-col'} ${TILE} ${PRESS}`}
-    >
+    <motion.div {...flyIn(i + 1)} className="min-w-0">
+    <Link to={to} className={`flex h-full flex-col p-3.5 ${TILE} ${PRESS}`}>
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
         {icon}
       </span>
-      <span lang="de" className={`min-w-0 ${wide ? 'flex-1' : 'mt-3'}`}>
+      <span lang="de" className="mt-3 min-w-0">
         <span className="block hyphens-auto break-words text-[15px] font-semibold leading-tight">{title}</span>
         <span className="mt-1 block text-xs leading-snug text-[var(--color-ink-faint)]">{hint}</span>
       </span>
-      {wide && (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[var(--color-ink-faint)]">
-          <polyline points="9,5 16,12 9,19" />
-        </svg>
-      )}
     </Link>
     </motion.div>
   )

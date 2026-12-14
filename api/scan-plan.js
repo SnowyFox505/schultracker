@@ -3,8 +3,29 @@ import { adminAuth, adminDb } from './_lib/admin.js'
 
 // Reads a photo of a timetable with Gemini and returns the lessons as JSON.
 // Open to every signed-in account (small circle of friends); the daily limit keeps it cheap.
-// tried in this order; the next one takes over when a model is overloaded or unavailable
-const MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash']
+// Google retires model names often, so the list is asked for instead of hard-coded: the "latest"
+// aliases first, then the newest stable Flash models; the next one takes over when one fails.
+const ALIASES = ['gemini-flash-latest', 'gemini-flash-lite-latest']
+const version = (name) => name.match(/gemini-(\d+(?:\.\d+)?)/)?.[1] || '0'
+let known = { at: 0, names: [] }
+
+async function candidates() {
+  if (Date.now() - known.at > 3_600_000) {
+    try {
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': process.env.GEMINI_API_KEY } })
+      const list = r.ok ? (await r.json()).models || [] : []
+      const names = list
+        .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
+        .map((m) => m.name.replace('models/', ''))
+        .filter((n) => /^gemini-[\d.]+-flash(-lite)?$/.test(n))
+        .sort((a, b) => Number(version(b)) - Number(version(a)) || a.length - b.length)
+      known = { at: Date.now(), names }
+    } catch {
+      // keep whatever was known
+    }
+  }
+  return [...new Set([...ALIASES, ...known.names])].slice(0, 5)
+}
 const DAILY_LIMIT = 10
 const MAX_BASE64 = 3_000_000 // Vercel allows 4.5 MB bodies
 
@@ -72,7 +93,7 @@ export default async function handler(req, res) {
   })
   let data = null
   let fail = { status: 0, detail: '' }
-  for (const model of MODELS) {
+  for (const model of await candidates()) {
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: 'POST',
@@ -84,7 +105,8 @@ export default async function handler(req, res) {
         break
       }
       const err = await r.json().catch(() => ({}))
-      fail = { status: r.status, detail: String(err.error?.message || '').slice(0, 200) }
+      // the first failure is the telling one (later models often just do not exist)
+      if (!fail.detail) fail = { status: r.status, detail: `${model}: ${String(err.error?.message || '').slice(0, 160)}` }
       console.error('scan-plan', model, fail.status, fail.detail)
       // a bad key or request will not get better with another model
       if (r.status === 401 || r.status === 403) break

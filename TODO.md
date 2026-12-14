@@ -105,3 +105,13 @@ Groß / erst besprechen:
 - [x] (4.17.0) Home am Desktop/iPad, Schritt 1: neues Standard-Layout in drei Spalten (links nächste Stunde + 3 Kacheln, Mitte Steht an, rechts Tages-Zeitleiste)
 - [x] (4.17.0) Home, Schritt 2: Widgets selbst hinzufügen, verschieben, Größe ändern, pro Gerät
 - [ ] Verschieben der Widgets mit dem Finger auf dem echten iPad prüfen
+
+## Neu aus den App-Notizen (14.12.2026)
+
+Für heute geplant:
+- [x] (4.18.0) Handy-Stundenplan: Toggle-Knopf, der Termine, Hausaufgaben und Tests klein im Stundenplan einblendet bzw. ausblendet
+- [x] (4.18.0) Handy-Startseite anpassen überarbeiten: statt Textzeilen mit Klein/Mittel/Groß-Knöpfen eine Live-Vorschau wie am PC (echte Widget-Vorschau beim Verschieben, ohne erst "Fertig" drücken zu müssen); Drag-and-Drop interaktiver, sauberer und iOS-typischer
+
+Für später:
+- [ ] Noten eintragen (nicht kompliziert, möglichst kleine Datenmenge, um Firebase-Speicher zu sparen): Schnitt pro Fach, Halbjahres- und Gesamtjahresschnitt, dazu ein kleiner Probe-Rechner (Noten + Gewichtung eingeben, ohne zu speichern, und den Schnitt sehen). Erweitert die ältere Idee "Notenverwaltung" oben. Datenmodell ändert sich, daher vorher kurzer Plan + Absprache
+- [ ] KI zum Lernen einbauen (gleiche Idee wie "KI zum Lernen" oben; Scope noch offen, erst besprechen; würde über `api/` laufen, Key nicht im Frontend)

@@ -1,6 +1,17 @@
 // Newest first. Add an entry (and bump package.json's version) with every production deploy.
 export const CHANGELOG = [
   {
+    version: '4.18.0',
+    date: '14.12.2026',
+    title: 'Termine im Stundenplan, schöneres Anpassen am Handy',
+    items: [
+      'Stundenplan: Schalter „Termine“ zeigt fällige Hausaufgaben, Tests und Termine der Woche klein unter den Tagen',
+      'Startseite anpassen am Handy: echte Live-Vorschau der Felder, Ziehen am Griff, Größe sofort sichtbar',
+      'Beim „Dazuholen“ gibt es ein Auge mit Vorschau des Feldes',
+      'Neuer Glas-Schalter, auch bei „Alte Tests“ in den Einstellungen',
+    ],
+  },
+  {
     version: '4.17.2',
     date: '11.12.2026',
     title: 'Design-Update, jetzt auch fürs Handy',

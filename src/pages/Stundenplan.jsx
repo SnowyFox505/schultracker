@@ -1,14 +1,17 @@
 import { TILE } from '../lib/tile'
-import { Fragment, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { useNow } from '../lib/useNow'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useAuth } from '../context/AuthContext'
 import { useSchedule } from '../lib/useSchedule'
 import { useBreaks } from '../lib/useBreaks'
+import { useHomework } from '../lib/useHomework'
+import { useTests } from '../lib/useTests'
+import { isoDay } from '../lib/useHomeData'
 import { usePeriods } from '../lib/usePeriods'
 import { DEFAULT_SCHOOL_START } from '../lib/periods'
 import { useSavedToast } from '../lib/useSavedToast'
-import { WEEKDAYS, PERIOD_NUMBERS, JS_DAY_TO_WEEKDAY, colorFor } from '../lib/constants'
+import { WEEKDAYS, PERIOD_NUMBERS, JS_DAY_TO_WEEKDAY, colorFor, subjectColor } from '../lib/constants'
 import PageTransition from '../components/PageTransition'
 import PageTitle from '../components/PageTitle'
 import EmptyState from '../components/EmptyState'
@@ -17,7 +20,17 @@ import SavedToast from '../components/SavedToast'
 import ActionToast from '../components/ActionToast'
 import { useFeedback } from '../lib/useFeedback'
 import Button from '../components/ui/Button'
+import GlassSwitch from '../components/ui/GlassSwitch'
 import Input from '../components/ui/Input'
+
+const SHOW_KEY = 'planShowItems'
+
+// Monday of the week that is shown: this one, from Saturday on the next.
+function weekStart(now) {
+  const dow = now.getDay()
+  const offset = dow === 6 ? 2 : dow === 0 ? 1 : 1 - dow
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset)
+}
 
 export default function Stundenplan() {
   const { profile, updateUserProfile } = useAuth()
@@ -35,6 +48,9 @@ export default function Stundenplan() {
   const [startEditing, setStartEditing] = useState(false)
   const [startTime, setStartTime] = useState('')
   const [showSaved, triggerSaved] = useSavedToast()
+  const [showItems, setShowItems] = useState(() => localStorage.getItem(SHOW_KEY) === '1')
+  const { items: homework } = useHomework()
+  const { items: tests } = useTests()
   const { toast, guard } = useFeedback()
 
   const subjects = profile?.subjects || []
@@ -47,6 +63,32 @@ export default function Stundenplan() {
   const now = useNow()
   const today = JS_DAY_TO_WEEKDAY[now.getDay()]
   const nowMin = now.getHours() * 60 + now.getMinutes()
+  // Homework and tests of the shown week, per weekday
+  const dayKey = isoDay(now)
+  const itemsByDay = useMemo(() => {
+    const start = weekStart(new Date(`${dayKey}T12:00:00`))
+    const map = {}
+    WEEKDAYS.forEach((day, i) => {
+      const iso = isoDay(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i))
+      const list = [
+        ...tests.filter((t) => t.date === iso).map((t) => ({ id: `t-${t.id}`, kind: (t.kind || 'test') === 'termin' ? 'Termin' : 'Test', subject: t.subject })),
+        ...homework.filter((h) => !h.done && h.dueDate === iso).map((h) => ({ id: `h-${h.id}`, kind: 'HA', subject: h.subject })),
+      ]
+      map[day] = list
+    })
+    return map
+  }, [tests, homework, dayKey])
+  const anyItems = WEEKDAYS.some((d) => itemsByDay[d].length > 0)
+
+  function setItems(next) {
+    setShowItems(next)
+    try {
+      localStorage.setItem(SHOW_KEY, next ? '1' : '0')
+    } catch {
+      // private mode
+    }
+  }
+
   const isRunning = (p) => p && nowMin >= p.startMin && nowMin < p.endMin
 
   function openCell(day, period) {
@@ -146,6 +188,11 @@ export default function Stundenplan() {
       <ActionToast toast={toast} />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-y-2">
         <PageTitle className="w-full md:w-auto">Stundenplan</PageTitle>
+        <div className="flex items-center gap-2">
+        <label className="glass-bar flex items-center gap-2.5 rounded-full py-1.5 pl-4 pr-2 text-sm font-semibold text-[var(--color-ink-dim)]">
+          Termine
+          <GlassSwitch on={showItems} onChange={setItems} label="Termine anzeigen" />
+        </label>
         <button
           onClick={() => setEditMode((v) => !v)}
           className={`rounded-full px-4 py-3 text-sm font-semibold transition-colors md:py-2 ${
@@ -154,7 +201,10 @@ export default function Stundenplan() {
         >
           {editMode ? 'Fertig' : 'Bearbeiten'}
         </button>
+        </div>
       </div>
+
+      {showItems && !anyItems && <p className="mb-2 text-xs text-[var(--color-ink-faint)]">Diese Woche ist nichts fällig.</p>}
 
       {!loading && !editMode && Object.keys(lessons).length === 0 && (
         <EmptyState className="mb-3 !py-2" text="Dein Stundenplan ist noch leer." actionLabel="Stunden eintragen" onAction={() => setEditMode(true)} />
@@ -189,6 +239,32 @@ export default function Stundenplan() {
               {d}
             </div>
           ))}
+
+          {showItems && (
+            <>
+              <div className="flex items-center justify-center text-[10px] font-semibold text-[var(--color-ink-faint)]">Fällig</div>
+              {WEEKDAYS.map((day) => {
+                const list = itemsByDay[day]
+                return (
+                  <div key={`items-${day}`} className="flex min-h-7 min-w-0 flex-col gap-0.5">
+                    {list.slice(0, 3).map((it) => {
+                      const c = subjectColor(it.subject, subjects, customColors)?.bg || 'var(--color-accent)'
+                      return (
+                        <span
+                          key={it.id}
+                          className="truncate rounded-md px-1 py-0.5 text-[9px] font-bold leading-tight"
+                          style={{ background: `color-mix(in srgb, ${c} 20%, transparent)`, color: `color-mix(in srgb, ${c} 55%, var(--color-ink))` }}
+                        >
+                          {it.kind === 'HA' ? 'HA' : it.kind} {it.subject}
+                        </span>
+                      )
+                    })}
+                    {list.length > 3 && <span className="text-center text-[9px] font-bold text-[var(--color-ink-faint)]">+{list.length - 3}</span>}
+                  </div>
+                )
+              })}
+            </>
+          )}
 
           {PERIOD_NUMBERS.map((period, idx) => {
             const brk = breaks[String(period)]

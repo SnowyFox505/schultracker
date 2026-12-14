@@ -161,7 +161,7 @@ export default function HomeScreen({ data }) {
           </div>
         )}
 
-        {phoneEditing && <PhoneEditor preset={phone.preset} items={phone.items} sizes={phone.sizes} onDone={() => setEditing(false)} onRemove={removeFromPhone} />}
+        {phoneEditing && <PhoneEditor preset={phone.preset} items={phone.items} sizes={phone.sizes} data={widgetData} onDone={() => setEditing(false)} onRemove={removeFromPhone} />}
 
         {!wide ? (
           !phoneEditing && (

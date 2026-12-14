@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { Reorder, useDragControls } from 'framer-motion'
+import Sheet from '../Sheet'
 import { WIDGETS } from './widgets'
 import { PHONE_WIDGETS } from './phoneWidgets'
 import { setPhoneItems, setPhonePreset, setPhoneSize } from '../../lib/homeLayout'
@@ -24,11 +26,14 @@ export function PhoneWidgets({ items, sizes, data }) {
   )
 }
 
-// Editing happens on a compact list: it fits on the screen, so nothing has to scroll while dragging.
-export function PhoneEditor({ preset, items, sizes, onDone, onRemove }) {
+// Editing shows the real widgets, live, in a list that can be reordered by their handle. The widgets
+// themselves are not tappable here, so nothing navigates away while arranging.
+export function PhoneEditor({ preset, items, sizes, data, onDone, onRemove }) {
   const custom = preset === 'custom'
   const shown = items.filter((id) => ALL[id])
   const missing = Object.keys(ALL).filter((id) => !shown.includes(id))
+  const hasTasks = shown.includes('tasks')
+  const [preview, setPreview] = useState(null)
 
   function move(id, step) {
     const from = shown.indexOf(id)
@@ -41,7 +46,7 @@ export function PhoneEditor({ preset, items, sizes, onDone, onRemove }) {
 
   return (
     <div className="mb-5">
-      <div className="mb-4 flex items-center gap-2">
+      <div className="glass-bar sticky top-[calc(env(safe-area-inset-top)+0.5rem)] z-30 mb-4 flex items-center gap-2 rounded-3xl p-2">
         <div role="group" aria-label="Layout" className="flex flex-1 gap-1 rounded-full bg-[var(--color-surface-2)] p-1">
           {[
             ['original', 'Original'],
@@ -52,13 +57,13 @@ export function PhoneEditor({ preset, items, sizes, onDone, onRemove }) {
               type="button"
               aria-pressed={preset === id}
               onClick={() => setPhonePreset(id)}
-              className={`min-h-10 flex-1 rounded-full text-sm font-semibold transition-colors ${preset === id ? 'bg-[var(--color-accent)] text-black' : 'text-[var(--color-ink-faint)]'}`}
+              className={`min-h-9 flex-1 rounded-full text-sm font-semibold transition-colors ${preset === id ? 'bg-[var(--color-accent)] text-black' : 'text-[var(--color-ink-faint)]'}`}
             >
               {text}
             </button>
           ))}
         </div>
-        <button type="button" onClick={onDone} className="min-h-11 shrink-0 rounded-full bg-[var(--color-accent)] px-5 text-sm font-bold text-black">
+        <button type="button" onClick={onDone} className="min-h-10 shrink-0 rounded-full bg-[var(--color-accent)] px-5 text-sm font-bold text-black">
           Fertig
         </button>
       </div>
@@ -67,10 +72,11 @@ export function PhoneEditor({ preset, items, sizes, onDone, onRemove }) {
 
       {custom && (
         <>
+          <p className="mb-3 px-1 text-xs text-[var(--color-ink-faint)]">Am Griff ziehen zum Verschieben. Kleine Felder stehen im echten Layout nebeneinander, wenn sie aufeinander folgen.</p>
           {shown.length === 0 && <p className="mb-3 text-sm text-[var(--color-ink-dim)]">Noch nichts drauf. Hol dir unten etwas dazu.</p>}
-          <Reorder.Group axis="y" values={shown} onReorder={setPhoneItems} className="flex flex-col gap-2">
+          <Reorder.Group axis="y" values={shown} onReorder={setPhoneItems} className="flex flex-col gap-4">
             {shown.map((id) => (
-              <Row key={id} id={id} size={sizes[id] || 'm'} onMove={move} onRemove={onRemove} />
+              <Row key={id} id={id} size={sizes[id] || 'm'} data={data} hasTasks={hasTasks} onMove={move} onRemove={onRemove} />
             ))}
           </Reorder.Group>
 
@@ -79,73 +85,126 @@ export function PhoneEditor({ preset, items, sizes, onDone, onRemove }) {
               <h2 className="mb-2 mt-6 text-xs font-semibold uppercase tracking-widest text-[var(--color-ink-faint)]">Dazuholen</h2>
               <div className="flex flex-col gap-2">
                 {missing.map((id) => (
-                  <button key={id} type="button" onClick={() => setPhoneItems([...shown, id])} className={`flex min-h-14 items-center justify-between gap-3 px-4 py-2.5 text-left ${TILE}`}>
-                    <span className="min-w-0">
-                      <span className="block font-semibold">{ALL[id].name}</span>
-                      <span className="block text-xs text-[var(--color-ink-faint)]">{ALL[id].hint}</span>
-                    </span>
-                    <span aria-hidden="true" className="text-2xl text-[var(--color-accent)]">+</span>
-                  </button>
+                  <div key={id} className={`flex min-h-14 items-center ${TILE}`}>
+                    <button type="button" onClick={() => setPhoneItems([...shown, id])} className="flex min-h-14 min-w-0 flex-1 items-center justify-between gap-3 py-2.5 pl-4 text-left">
+                      <span className="min-w-0">
+                        <span className="block font-semibold">{ALL[id].name}</span>
+                        <span className="block text-xs text-[var(--color-ink-faint)]">{ALL[id].hint}</span>
+                      </span>
+                      <span aria-hidden="true" className="text-2xl text-[var(--color-accent)]">+</span>
+                    </button>
+                    <button type="button" aria-label={`${ALL[id].name} ansehen`} onClick={() => setPreview(id)} className="flex h-14 w-14 shrink-0 items-center justify-center text-[var(--color-ink-dim)]">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    </button>
+                  </div>
                 ))}
               </div>
             </>
           )}
         </>
       )}
+
+      <Sheet open={!!preview} onClose={() => setPreview(null)} title={preview ? ALL[preview].name : ''}>
+        {preview && (
+          <div>
+            <Skeleton tall />
+            <div className="pointer-events-none my-3 grid grid-cols-2 gap-3">
+              {(() => {
+                const { Component, half } = ALL[preview]
+                return (
+                  <div className={half ? 'min-w-0' : 'col-span-2 min-w-0'}>
+                    <Component data={data} size={sizes[preview] || 'm'} width={1} hasTasks={hasTasks} />
+                  </div>
+                )
+              })()}
+            </div>
+            <Skeleton />
+            <button
+              type="button"
+              onClick={() => {
+                setPhoneItems([...shown, preview])
+                setPreview(null)
+              }}
+              className="mt-5 min-h-12 w-full rounded-full bg-[var(--color-accent)] text-sm font-bold text-black"
+            >
+              Hinzufügen
+            </button>
+          </div>
+        )}
+      </Sheet>
     </div>
   )
 }
 
-function Row({ id, size, onMove, onRemove }) {
+// A grey placeholder where other widgets would be.
+function Skeleton({ tall }) {
+  return (
+    <div aria-hidden="true" className={`animate-pulse rounded-3xl bg-[var(--chip-bg)] ${tall ? 'h-20' : 'h-14'}`} />
+  )
+}
+
+function Row({ id, size, data, hasTasks, onMove, onRemove }) {
   const controls = useDragControls()
-  const { name, sizes } = ALL[id]
+  const { name, sizes, half, Component } = ALL[id]
   return (
     <Reorder.Item
       value={id}
       dragListener={false}
       dragControls={controls}
-      className="relative flex min-h-13 select-none items-center rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]"
+      whileDrag={{ scale: 1.03, zIndex: 20, boxShadow: '0 18px 40px rgba(0,0,0,0.45)' }}
+      transition={{ type: 'spring', stiffness: 500, damping: 38 }}
+      className="relative select-none rounded-3xl"
     >
-      {/* only the grip drags, so the page can still be scrolled everywhere else */}
-      <button
-        type="button"
-        aria-label={`${name} verschieben`}
-        onPointerDown={(e) => controls.start(e)}
-        onKeyDown={(e) => {
-          const step = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0
-          if (!step) return
-          e.preventDefault()
-          onMove(id, step)
-        }}
-        className="flex h-13 w-12 shrink-0 cursor-grab touch-none items-center justify-center text-xl text-[var(--color-ink-faint)]"
-      >
-        ⠿
-      </button>
-      <span className="min-w-0 flex-1 py-2">
-        <span className="block truncate font-semibold">{name}</span>
-        {sizes && (
-          <span role="group" aria-label={`Größe von ${name}`} className="mt-1.5 flex gap-1">
-            {[
-              ['s', 'Klein'],
-              ['m', 'Mittel'],
-              ['l', 'Groß'],
-            ].map(([key, text]) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={size === key}
-                onClick={() => setPhoneSize(id, key)}
-                className={`min-h-8 rounded-full px-3 text-xs font-bold ${size === key ? 'bg-[var(--color-accent)] text-black' : 'bg-[var(--color-surface-2)] text-[var(--color-ink-faint)]'}`}
-              >
-                {text}
-              </button>
-            ))}
-          </span>
-        )}
-      </span>
-      <button type="button" aria-label={`${name} entfernen`} onClick={() => onRemove(id)} className="flex h-13 w-12 shrink-0 items-center justify-center text-xl text-[#ff6b81]">
-        ×
-      </button>
+      <div className={`relative px-2 pt-2 ${half ? 'w-[calc(50%-0.375rem)]' : ''}`}>
+        <div className="pointer-events-none">
+          <Component data={data} size={size} width={1} hasTasks={hasTasks} />
+        </div>
+        <button
+          type="button"
+          aria-label={`${name} entfernen`}
+          onClick={() => onRemove(id)}
+          className="absolute left-0 top-0 flex h-8 w-8 items-center justify-center rounded-full bg-[#ff4d6a] text-lg font-bold leading-none text-white shadow-lg"
+        >
+          −
+        </button>
+        {/* only the handle drags, so the page can still be scrolled everywhere else */}
+        <button
+          type="button"
+          aria-label={`${name} verschieben`}
+          onPointerDown={(e) => controls.start(e)}
+          onKeyDown={(e) => {
+            const step = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0
+            if (!step) return
+            e.preventDefault()
+            onMove(id, step)
+          }}
+          className="absolute right-0 top-0 flex h-9 w-11 cursor-grab touch-none items-center justify-center rounded-full bg-[var(--color-surface-2)] text-lg text-[var(--color-ink-dim)] shadow-lg ring-1 ring-white/10"
+        >
+          ⠿
+        </button>
+      </div>
+      {sizes && (
+        <div role="group" aria-label={`Größe von ${name}`} className="mt-2 flex w-fit gap-1 rounded-full bg-[var(--color-surface-2)] p-1">
+          {[
+            ['s', 'Klein'],
+            ['m', 'Mittel'],
+            ['l', 'Groß'],
+          ].map(([key, text]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={size === key}
+              onClick={() => setPhoneSize(id, key)}
+              className={`min-h-8 rounded-full px-3.5 text-xs font-bold transition-colors ${size === key ? 'bg-[var(--color-accent)] text-black' : 'text-[var(--color-ink-faint)]'}`}
+            >
+              {text}
+            </button>
+          ))}
+        </div>
+      )}
     </Reorder.Item>
   )
 }

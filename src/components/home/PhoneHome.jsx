@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Reorder, useDragControls } from 'framer-motion'
 import Sheet from '../Sheet'
 import { WIDGETS } from './widgets'
@@ -72,7 +72,7 @@ export function PhoneEditor({ preset, items, sizes, data, onDone, onRemove }) {
 
       {custom && (
         <>
-          <p className="mb-3 px-1 text-xs text-[var(--color-ink-faint)]">Am Griff ziehen zum Verschieben. Kleine Felder stehen im echten Layout nebeneinander, wenn sie aufeinander folgen.</p>
+          <p className="mb-3 px-1 text-xs text-[var(--color-ink-faint)]">Zum Verschieben das Feld gedrückt halten und ziehen, oder am Griff. Kleine Felder stehen im echten Layout nebeneinander, wenn sie aufeinander folgen.</p>
           {shown.length === 0 && <p className="mb-3 text-sm text-[var(--color-ink-dim)]">Noch nichts drauf. Hol dir unten etwas dazu.</p>}
           <Reorder.Group axis="y" values={shown} onReorder={setPhoneItems} className="flex flex-col gap-4">
             {shown.map((id) => (
@@ -149,6 +149,39 @@ function Skeleton({ tall }) {
 function Row({ id, size, data, hasTasks, onMove, onRemove }) {
   const controls = useDragControls()
   const { name, sizes, half, Component } = ALL[id]
+
+  // Touch and hold anywhere on the widget lifts it (like on the home screen); the handle drags at once.
+  const body = useRef(null)
+  const hold = useRef({ timer: 0, active: false, x: 0, y: 0 })
+  const [lifted, setLifted] = useState(false)
+  useEffect(() => {
+    const el = body.current
+    // once lifted, the finger must move the widget and not the page
+    const stop = (e) => hold.current.active && e.cancelable && e.preventDefault()
+    el.addEventListener('touchmove', stop, { passive: false })
+    return () => el.removeEventListener('touchmove', stop)
+  }, [])
+  const release = () => {
+    clearTimeout(hold.current.timer)
+    hold.current.active = false
+    setLifted(false)
+  }
+  const press = (e) => {
+    if (e.pointerType !== 'touch' || e.target.closest('button')) return
+    const h = hold.current
+    h.x = e.clientX
+    h.y = e.clientY
+    h.timer = setTimeout(() => {
+      h.active = true
+      setLifted(true)
+      controls.start(e)
+    }, 280)
+  }
+  const move = (e) => {
+    const h = hold.current
+    if (!h.active && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 8) clearTimeout(h.timer)
+  }
+
   return (
     <Reorder.Item
       value={id}
@@ -158,7 +191,16 @@ function Row({ id, size, data, hasTasks, onMove, onRemove }) {
       transition={{ type: 'spring', stiffness: 500, damping: 38 }}
       className="relative select-none rounded-3xl"
     >
-      <div className={`relative px-2 pt-2 ${half ? 'w-[calc(50%-0.375rem)]' : ''}`}>
+      <div
+        ref={body}
+        onPointerDown={press}
+        onPointerMove={move}
+        onPointerUp={release}
+        onPointerCancel={release}
+        onContextMenu={(e) => e.preventDefault()}
+        style={{ WebkitTouchCallout: 'none', WebkitUserSelect: 'none' }}
+        className={`relative px-2 pt-2 transition-transform duration-150 ${lifted ? 'scale-[1.02]' : ''} ${half ? 'w-[calc(50%-0.375rem)]' : ''}`}
+      >
         <div className="pointer-events-none">
           <Component data={data} size={size} width={1} hasTasks={hasTasks} />
         </div>

@@ -21,6 +21,8 @@ import ActionToast from '../components/ActionToast'
 import { useFeedback } from '../lib/useFeedback'
 import Button from '../components/ui/Button'
 import GlassSwitch from '../components/ui/GlassSwitch'
+import ScanPlan from '../components/ScanPlan'
+import { ADMIN_EMAIL } from '../lib/rollout'
 import Input from '../components/ui/Input'
 
 const SHOW_KEY = 'planShowItems'
@@ -33,7 +35,7 @@ function weekStart(now) {
 }
 
 export default function Stundenplan() {
-  const { profile, updateUserProfile } = useAuth()
+  const { user, profile, updateUserProfile } = useAuth()
   const { lessons, loading, setLesson, clearLesson } = useSchedule()
   const { breaks, setBreak, clearBreak } = useBreaks()
   const { periods } = usePeriods()
@@ -48,6 +50,7 @@ export default function Stundenplan() {
   const [startEditing, setStartEditing] = useState(false)
   const [startTime, setStartTime] = useState('')
   const [showSaved, triggerSaved] = useSavedToast()
+  const [scanning, setScanning] = useState(false)
   const [showItems, setShowItems] = useState(() => localStorage.getItem(SHOW_KEY) === '1')
   const { items: homework } = useHomework()
   const { items: tests } = useTests()
@@ -365,6 +368,12 @@ export default function Stundenplan() {
         </div>
       </div>
 
+      {editMode && user?.email === ADMIN_EMAIL && (
+        <button type="button" onClick={() => setScanning(true)} className={`mt-4 flex min-h-12 w-full items-center justify-center gap-2 text-sm font-semibold text-[var(--color-accent)] ${TILE}`}>
+          📷 Stundenplan per Foto einlesen (Test)
+        </button>
+      )}
+
       {editMode && (
         <p className="mt-4 text-center text-xs text-[var(--color-ink-faint)]">
           Tippe auf ein Feld, um es zu bearbeiten. Pausen gelten für die ganze Woche.
@@ -402,6 +411,8 @@ export default function Stundenplan() {
           )}
         </div>
       )}
+
+      <ScanPlan open={scanning} onClose={() => setScanning(false)} lessons={lessons} setLesson={setLesson} clearLesson={clearLesson} guard={guard} />
 
       <Sheet open={!!activeCell} onClose={() => setActiveCell(null)} title={activeCell ? `${activeCell.day} · Stunde ${activeCell.period}` : ''}>
         <form onSubmit={handleSave} className="flex flex-col gap-4">

@@ -1,0 +1,89 @@
+import { adminAuth, adminDb } from './_lib/admin.js'
+
+// Reads a photo of a timetable with Gemini and returns the lessons as JSON.
+// Test phase: only the admin account may use it (the free Gemini tier is not meant for users in the EU).
+const ALLOWED_EMAIL = 'zockermango@ik.me'
+const MODEL = 'gemini-2.5-flash'
+const DAILY_LIMIT = 10
+const MAX_BASE64 = 3_000_000 // Vercel allows 4.5 MB bodies
+
+const SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    lessons: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          day: { type: 'STRING', enum: ['Mo', 'Di', 'Mi', 'Do', 'Fr'] },
+          period: { type: 'INTEGER' },
+          subject: { type: 'STRING' },
+          room: { type: 'STRING' },
+          unsure: { type: 'BOOLEAN' },
+        },
+        required: ['day', 'period', 'subject', 'unsure'],
+      },
+    },
+    note: { type: 'STRING' },
+  },
+  required: ['lessons'],
+}
+
+const PROMPT = `Das Bild zeigt einen Schul-Stundenplan (Montag bis Freitag). Lies jede belegte Zelle aus.
+- day: Mo, Di, Mi, Do oder Fr
+- period: Nummer der Stunde (1, 2, 3, ...) laut Zeile; zählt eine Spalte "Zeit" statt Nummern, nummeriere die Zeilen von oben nach unten ohne Pausen
+- subject: Fach, möglichst ausgeschrieben wie im Plan (z. B. "Mathe", "Deutsch")
+- room: Raum, sonst leerer Text
+- unsure: true, wenn du dir bei Fach oder Position nicht sicher bist
+Lass leere Zellen und Pausen weg. Erfinde nichts. Namen von Personen (Lehrer, Schüler) gehören nicht ins Ergebnis. Schreibe in "note" kurz auf Deutsch, was unklar war.`
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'method' })
+  let uid
+  try {
+    const token = (req.headers.authorization || '').replace('Bearer ', '')
+    const decoded = await adminAuth.verifyIdToken(token)
+    if (decoded.email !== ALLOWED_EMAIL) return res.status(403).json({ error: 'not-allowed' })
+    uid = decoded.uid
+  } catch {
+    return res.status(401).json({ error: 'unauthorized' })
+  }
+  if (!process.env.GEMINI_API_KEY) return res.status(500).json({ error: 'no-key' })
+
+  const image = String(req.body?.image || '')
+  const match = image.match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/)
+  if (!match || match[2].length > MAX_BASE64) return res.status(400).json({ error: 'bad-image' })
+
+  // simple per-day limit, kept in a server-only document (clients cannot read it: no rule matches)
+  const day = new Date().toISOString().slice(0, 10)
+  const ref = adminDb.collection('aiUsage').doc(uid)
+  const used = await adminDb.runTransaction(async (tx) => {
+    const snap = await tx.get(ref)
+    const count = snap.exists && snap.data().day === day ? snap.data().count : 0
+    if (count >= DAILY_LIMIT) return -1
+    tx.set(ref, { day, count: count + 1 })
+    return count + 1
+  })
+  if (used < 0) return res.status(429).json({ error: 'limit' })
+
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: PROMPT }, { inline_data: { mime_type: match[1], data: match[2] } }] }],
+        generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.1 },
+      }),
+    })
+    if (!r.ok) return res.status(502).json({ error: 'ai-failed', status: r.status })
+    const data = await r.json()
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text
+    const parsed = JSON.parse(text)
+    const lessons = (parsed.lessons || [])
+      .filter((l) => l && ['Mo', 'Di', 'Mi', 'Do', 'Fr'].includes(l.day) && Number.isInteger(l.period) && l.period >= 1 && l.period <= 8 && String(l.subject || '').trim())
+      .map((l) => ({ day: l.day, period: l.period, subject: String(l.subject).trim().slice(0, 40), room: String(l.room || '').trim().slice(0, 20), unsure: !!l.unsure }))
+    res.status(200).json({ lessons, note: String(parsed.note || '').slice(0, 300) })
+  } catch {
+    res.status(502).json({ error: 'ai-failed' })
+  }
+}

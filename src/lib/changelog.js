@@ -1,6 +1,15 @@
 // Newest first. Add an entry (and bump package.json's version) with every production deploy.
 export const CHANGELOG = [
   {
+    version: '4.19.0',
+    date: '14.12.2026',
+    title: 'Stundenplan per Foto (Test)',
+    items: [
+      'Im Stundenplan unter „Bearbeiten“ lässt sich ein Foto einlesen, die Fächer und Stunden werden vorgeschlagen und vor dem Übernehmen geprüft',
+      'Noch in der Testphase, nur für Leopold sichtbar',
+    ],
+  },
+  {
     version: '4.18.0',
     date: '14.12.2026',
     title: 'Termine im Stundenplan, schöneres Anpassen am Handy',

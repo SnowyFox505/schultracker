@@ -71,7 +71,7 @@ export default function Settings() {
       <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
         <Row i={0} to="/einstellungen/design" icon={<DesignIcon />} title="Aussehen" hint={designName} />
         <Row i={0} to="/einstellungen/faecher" icon={<PaletteIcon />} title="Fächer und Farben" hint={`${subjectCount} ${subjectCount === 1 ? 'Fach' : 'Fächer'}`} />
-        <Row i={1} to="/einstellungen/benachrichtigungen" icon={<BellIcon />} title={'Benach­richtigungen'} hint={pushLabel} />
+        <Row i={1} to="/einstellungen/benachrichtigungen" icon={<BellIcon />} title={'Benach­richtigungen'} hint={pushLabel} badge="Beta" />
         <Row i={1} to="/einstellungen/app" icon={<RefreshIcon />} title="App" hint="Update, Neues, Aufräumen" />
       </div>
 
@@ -87,12 +87,15 @@ export default function Settings() {
   )
 }
 
-function Row({ to, icon, title, hint, i = 0 }) {
+function Row({ to, icon, title, hint, badge, i = 0 }) {
   return (
     <motion.div {...flyIn(i + 1)} className="min-w-0">
     <Link to={to} className={`flex h-full flex-col p-3.5 ${TILE} ${PRESS}`}>
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
-        {icon}
+      <span className="flex items-start justify-between gap-2">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
+          {icon}
+        </span>
+        {badge && <span className="rounded-full bg-[var(--color-accent)] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-black">{badge}</span>}
       </span>
       <span lang="de" className="mt-3 min-w-0">
         <span className="block hyphens-auto break-words text-[15px] font-semibold leading-tight">{title}</span>

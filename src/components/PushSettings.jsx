@@ -16,6 +16,15 @@ import Button from './ui/Button'
 
 const DAY_OPTIONS = [7, 5, 3, 2, 1]
 
+function BetaNote() {
+  return (
+    <div className="flex items-start gap-3 rounded-2xl bg-[var(--color-accent-soft)] p-3">
+      <span className="mt-0.5 shrink-0 rounded-full bg-[var(--color-accent)] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-black">Beta</span>
+      <p className="text-xs text-[var(--color-ink-dim)]">Benachrichtigungen sind noch in der Testphase und funktionieren nicht immer zuverlässig. Verlass dich nicht allein darauf.</p>
+    </div>
+  )
+}
+
 // Notification settings are per device: each phone/tablet keeps its own on/off, times and days.
 export default function PushSettings() {
   const { user, profile, updateUserProfile } = useAuth()
@@ -100,6 +109,7 @@ export default function PushSettings() {
 
   return (
     <div className="flex flex-col gap-4">
+      <BetaNote />
       {!enabled ? (
         <>
           <p className="text-sm text-[var(--color-ink-dim)]">

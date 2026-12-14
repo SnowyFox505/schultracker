@@ -1,6 +1,12 @@
 // Newest first. Add an entry (and bump package.json's version) with every production deploy.
 export const CHANGELOG = [
   {
+    version: '4.19.4',
+    date: '14.12.2026',
+    title: 'Benachrichtigungen als Beta gekennzeichnet',
+    items: ['Benachrichtigungen haben jetzt ein „Beta“-Zeichen und einen Hinweis, dass sie noch nicht immer zuverlässig sind'],
+  },
+  {
     version: '4.19.3',
     date: '14.12.2026',
     title: 'Stundenplan-Foto: Limits',

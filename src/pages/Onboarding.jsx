@@ -7,6 +7,8 @@ import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import ColorPicker from '../components/ColorPicker'
 import DesignPicker from '../components/DesignPicker'
+import ScanPlan from '../components/ScanPlan'
+import { useSchedule } from '../lib/useSchedule'
 import { applyDesign } from '../lib/design'
 import { GridIcon, TaskIcon, ClockIcon, NoteIcon } from '../components/navIcons'
 import { SUBJECT_COLORS, colorFor } from '../lib/constants'
@@ -29,6 +31,9 @@ export default function Onboarding() {
   const [selectedColor, setSelectedColor] = useState(SUBJECT_COLORS[0].id)
   const [busy, setBusy] = useState(false)
   const [design, setDesign] = useState(DEFAULT_DESIGN)
+  const { setLesson } = useSchedule()
+  const [scanning, setScanning] = useState(false)
+  const [scanned, setScanned] = useState([])
 
   const canGoNext = step === 0 ? name.trim().length > 0 : true
 
@@ -73,6 +78,8 @@ export default function Onboarding() {
     setBusy(true)
     try {
       await completeOnboarding({ name: name.trim(), subjects, design })
+      // the lessons from the photo go in once the account is set up
+      await Promise.all(scanned.map((l) => setLesson(l.day, l.period, { subject: l.subject, room: l.room, color: l.color })))
       navigate('/')
     } finally {
       setBusy(false)
@@ -84,6 +91,16 @@ export default function Onboarding() {
       <AnimatePresence>{showIntro && <OnboardingIntro onDone={() => setShowIntro(false)} />}</AnimatePresence>
 
       <FloatingOrbs />
+
+      <ScanPlan
+        open={scanning}
+        onClose={() => setScanning(false)}
+        subjects={subjects}
+        onCollect={(all, lessons) => {
+          setSubjects(all)
+          setScanned(lessons)
+        }}
+      />
 
       <div className="relative z-10 flex w-full flex-1 flex-col md:max-w-lg">
         <ProgressBar step={step} total={TOTAL_STEPS} />
@@ -128,6 +145,17 @@ export default function Onboarding() {
                 <p className="mb-6 text-[var(--color-ink-dim)]">
                   Füge deine Fächer hinzu und gib ihnen eine Farbe. Du kannst das später jederzeit ändern.
                 </p>
+
+                <button
+                  type="button"
+                  onClick={() => setScanning(true)}
+                  className="mb-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-[var(--color-accent)]/50 bg-[var(--color-accent-soft)] text-sm font-semibold text-[var(--color-accent)]"
+                >
+                  📷 Stundenplan abfotografieren
+                </button>
+                {scanned.length > 0 && (
+                  <p className="mb-4 text-sm text-[var(--color-ink-dim)]">{scanned.length} Stunden aus dem Foto sind vorgemerkt und kommen nach der Einrichtung in deinen Stundenplan.</p>
+                )}
 
                 <div className="mb-4 flex gap-2">
                   <Input

@@ -1,6 +1,15 @@
 // Newest first. Add an entry (and bump package.json's version) with every production deploy.
 export const CHANGELOG = [
   {
+    version: '4.19.1',
+    date: '14.12.2026',
+    title: 'Stundenplan-Foto auch bei Einrichtung und Fächern',
+    items: [
+      'Beim Einrichten (Schritt „Deine Fächer“) kannst du den Stundenplan abfotografieren',
+      'Auch unter Einstellungen → Fächer und Farben',
+    ],
+  },
+  {
     version: '4.19.0',
     date: '14.12.2026',
     title: 'Stundenplan per Foto',

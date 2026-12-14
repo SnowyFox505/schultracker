@@ -9,15 +9,17 @@ import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import ColorPicker from '../components/ColorPicker'
 import ActionToast from '../components/ActionToast'
+import ScanPlan from '../components/ScanPlan'
 import { useFeedback } from '../lib/useFeedback'
 
 export default function SettingsSubjects() {
   const { profile, updateUserProfile, addCustomColor, removeCustomColor, hidePresetColor } = useAuth()
-  const { lessons, setLesson } = useSchedule()
+  const { lessons, setLesson, clearLesson } = useSchedule()
+  const [scanning, setScanning] = useState(false)
   const subjects = profile?.subjects || []
   const subjectsRef = useRef(subjects)
   subjectsRef.current = subjects
-  const { toast, removeWithUndo } = useFeedback()
+  const { toast, removeWithUndo, guard } = useFeedback()
   const customColors = profile?.customColors || []
   const hiddenColors = profile?.hiddenColors || []
 
@@ -85,6 +87,10 @@ export default function SettingsSubjects() {
   return (
     <SubPage title="Fächer und Farben">
       <ActionToast toast={toast} />
+      <button type="button" onClick={() => setScanning(true)} className="mb-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-[var(--color-accent)]/50 bg-[var(--color-accent-soft)] text-sm font-semibold text-[var(--color-accent)]">
+        📷 Stundenplan abfotografieren (Fächer und Stunden)
+      </button>
+      <ScanPlan open={scanning} onClose={() => setScanning(false)} lessons={lessons} setLesson={setLesson} clearLesson={clearLesson} guard={guard} />
       <Card className="!p-4">
           <div className="flex flex-col gap-2">
             <AnimatePresence initial={false}>

@@ -36,9 +36,11 @@ const ERRORS = {
   'bad-image': 'Das Bild konnte nicht verarbeitet werden. Probier ein anderes Foto.',
 }
 
-export default function ScanPlan({ open, onClose, lessons, setLesson, clearLesson, guard }) {
+// Normally writes subjects and lessons itself. In the setup (nothing exists yet) the caller passes
+// `subjects` and `onCollect` and keeps the result until the account is ready.
+export default function ScanPlan({ open, onClose, lessons = {}, setLesson, clearLesson, guard, subjects: given, onCollect }) {
   const { profile, updateUserProfile } = useAuth()
-  const subjects = useMemo(() => profile?.subjects || [], [profile])
+  const subjects = useMemo(() => given || profile?.subjects || [], [given, profile])
   const [step, setStep] = useState('intro')
   const [agreed, setAgreed] = useState(false)
   const [error, setError] = useState('')
@@ -90,6 +92,17 @@ export default function ScanPlan({ open, onClose, lessons, setLesson, clearLesso
     const final = rows.filter((r) => r.subject.trim())
     const added = newNames.map((name) => ({ id: crypto.randomUUID(), name, color: colorOfNew(name) }))
     const all = [...subjects, ...added]
+    if (onCollect) {
+      onCollect(
+        all,
+        final.map((r) => {
+          const meta = all.find((x) => x.name.toLowerCase() === r.subject.trim().toLowerCase())
+          return { day: r.day, period: r.period, subject: meta?.name || r.subject.trim(), room: r.room.trim(), color: meta?.color || 'orange' }
+        })
+      )
+      close()
+      return
+    }
     if (added.length) guard(updateUserProfile({ subjects: all }))
     const taken = new Set()
     final.forEach((r) => {
@@ -178,7 +191,7 @@ export default function ScanPlan({ open, onClose, lessons, setLesson, clearLesso
               </div>
             </div>
           )}
-          {Object.keys(lessons).length > 0 && (
+          {!onCollect && Object.keys(lessons).length > 0 && (
             <label className="flex items-start gap-3 text-sm">
               <input type="checkbox" checked={clearOld} onChange={(e) => setClearOld(e.target.checked)} className="mt-0.5 h-5 w-5 accent-[var(--color-accent)]" />
               <span>Meinen bisherigen Stundenplan vorher leeren</span>

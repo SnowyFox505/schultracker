@@ -1,8 +1,7 @@
 import { adminAuth, adminDb } from './_lib/admin.js'
 
 // Reads a photo of a timetable with Gemini and returns the lessons as JSON.
-// Test phase: only the admin account may use it (the free Gemini tier is not meant for users in the EU).
-const ALLOWED_EMAIL = 'zockermango@ik.me'
+// Open to every signed-in account (small circle of friends); the daily limit keeps it cheap.
 const MODEL = 'gemini-2.5-flash'
 const DAILY_LIMIT = 10
 const MAX_BASE64 = 3_000_000 // Vercel allows 4.5 MB bodies
@@ -43,7 +42,6 @@ export default async function handler(req, res) {
   try {
     const token = (req.headers.authorization || '').replace('Bearer ', '')
     const decoded = await adminAuth.verifyIdToken(token)
-    if (decoded.email !== ALLOWED_EMAIL) return res.status(403).json({ error: 'not-allowed' })
     uid = decoded.uid
   } catch {
     return res.status(401).json({ error: 'unauthorized' })

@@ -22,7 +22,6 @@ import { useFeedback } from '../lib/useFeedback'
 import Button from '../components/ui/Button'
 import GlassSwitch from '../components/ui/GlassSwitch'
 import ScanPlan from '../components/ScanPlan'
-import { ADMIN_EMAIL } from '../lib/rollout'
 import Input from '../components/ui/Input'
 
 const SHOW_KEY = 'planShowItems'
@@ -35,7 +34,7 @@ function weekStart(now) {
 }
 
 export default function Stundenplan() {
-  const { user, profile, updateUserProfile } = useAuth()
+  const { profile, updateUserProfile } = useAuth()
   const { lessons, loading, setLesson, clearLesson } = useSchedule()
   const { breaks, setBreak, clearBreak } = useBreaks()
   const { periods } = usePeriods()
@@ -368,9 +367,9 @@ export default function Stundenplan() {
         </div>
       </div>
 
-      {editMode && user?.email === ADMIN_EMAIL && (
+      {editMode && (
         <button type="button" onClick={() => setScanning(true)} className={`mt-4 flex min-h-12 w-full items-center justify-center gap-2 text-sm font-semibold text-[var(--color-accent)] ${TILE}`}>
-          📷 Stundenplan per Foto einlesen (Test)
+          📷 Stundenplan per Foto einlesen
         </button>
       )}
 

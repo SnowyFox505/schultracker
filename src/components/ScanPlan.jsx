@@ -33,7 +33,6 @@ function shrink(file, maxDim = 1800) {
 
 const ERRORS = {
   limit: 'Für heute sind alle Scans verbraucht. Morgen geht es wieder.',
-  'not-allowed': 'Das Einlesen per Foto ist noch in der Testphase.',
   'bad-image': 'Das Bild konnte nicht verarbeitet werden. Probier ein anderes Foto.',
 }
 

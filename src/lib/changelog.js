@@ -3,10 +3,10 @@ export const CHANGELOG = [
   {
     version: '4.19.0',
     date: '14.12.2026',
-    title: 'Stundenplan per Foto (Test)',
+    title: 'Stundenplan per Foto',
     items: [
       'Im Stundenplan unter „Bearbeiten“ lässt sich ein Foto einlesen, die Fächer und Stunden werden vorgeschlagen und vor dem Übernehmen geprüft',
-      'Noch in der Testphase, nur für Leopold sichtbar',
+      'Mit Fortschritts-Animation, bis zu 10 Scans pro Tag',
     ],
   },
   {

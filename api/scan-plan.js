@@ -46,6 +46,11 @@ const SCHEMA = {
         required: ['day', 'period', 'subject', 'unsure'],
       },
     },
+    subjectColors: {
+      type: 'ARRAY',
+      items: { type: 'OBJECT', properties: { subject: { type: 'STRING' }, hex: { type: 'STRING' } }, required: ['subject', 'hex'] },
+    },
+    schoolStart: { type: 'STRING' },
     note: { type: 'STRING' },
   },
   required: ['lessons'],
@@ -57,6 +62,8 @@ const PROMPT = `Das Bild zeigt einen Schul-Stundenplan (Montag bis Freitag). Lie
 - subject: Fach, möglichst ausgeschrieben wie im Plan (z. B. "Mathe", "Deutsch")
 - room: Raum, sonst leerer Text
 - unsure: true, wenn du dir bei Fach oder Position nicht sicher bist
+- subjectColors: Ist der Plan farbig, gib für jedes Fach die Hintergrundfarbe seiner Zellen als Hex an (z. B. "#4ade80"), mit dem Fachnamen genau wie in lessons. Ist der Plan schwarz-weiß, lass die Liste leer.
+- schoolStart: Beginn der 1. Stunde als "HH:MM", falls auf dem Plan eine Uhrzeit steht, sonst leerer Text.
 Lass leere Zellen und Pausen weg. Erfinde nichts. Namen von Personen (Lehrer, Schüler) gehören nicht ins Ergebnis. Schreibe in "note" kurz auf Deutsch, was unklar war.`
 
 export default async function handler(req, res) {
@@ -127,7 +134,12 @@ export default async function handler(req, res) {
     const lessons = (parsed.lessons || [])
       .filter((l) => l && ['Mo', 'Di', 'Mi', 'Do', 'Fr'].includes(l.day) && Number.isInteger(l.period) && l.period >= 1 && l.period <= 8 && String(l.subject || '').trim())
       .map((l) => ({ day: l.day, period: l.period, subject: String(l.subject).trim().slice(0, 40), room: String(l.room || '').trim().slice(0, 20), unsure: !!l.unsure }))
-    res.status(200).json({ lessons, note: String(parsed.note || '').slice(0, 300) })
+    const subjectColors = (parsed.subjectColors || [])
+      .filter((c) => c && /^#[0-9a-fA-F]{6}$/.test(String(c.hex || '')) && String(c.subject || '').trim())
+      .map((c) => ({ subject: String(c.subject).trim().slice(0, 40), hex: c.hex.toLowerCase() }))
+    const start = String(parsed.schoolStart || '')
+    const schoolStart = /^([01]\d|2[0-3]):[0-5]\d$/.test(start) ? start : ''
+    res.status(200).json({ lessons, subjectColors, schoolStart, note: String(parsed.note || '').slice(0, 300) })
   } catch {
     res.status(502).json({ error: 'ai-failed' })
   }

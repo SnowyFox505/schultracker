@@ -1,6 +1,16 @@
 // Newest first. Add an entry (and bump package.json's version) with every production deploy.
 export const CHANGELOG = [
   {
+    version: '4.19.2',
+    date: '14.12.2026',
+    title: 'Stundenplan-Foto: Farben und Schulstart',
+    items: [
+      'Die Fachfarben werden aus dem Foto übernommen',
+      'Neue Fächer bekommen einen eigenen Farb-Schritt, auch mit eigener Farbe aus dem Farbrad',
+      'Schulstart lässt sich direkt in der Vorschau eintragen',
+    ],
+  },
+  {
     version: '4.19.1',
     date: '14.12.2026',
     title: 'Stundenplan-Foto auch bei Einrichtung und Fächern',

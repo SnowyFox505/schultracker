@@ -34,6 +34,7 @@ export default function Onboarding() {
   const { setLesson } = useSchedule()
   const [scanning, setScanning] = useState(false)
   const [scanned, setScanned] = useState([])
+  const [scannedStart, setScannedStart] = useState(null)
 
   const canGoNext = step === 0 ? name.trim().length > 0 : true
 
@@ -77,7 +78,7 @@ export default function Onboarding() {
   async function finish() {
     setBusy(true)
     try {
-      await completeOnboarding({ name: name.trim(), subjects, design })
+      await completeOnboarding({ name: name.trim(), subjects, design, ...(scannedStart && { schoolStart: scannedStart }) })
       // the lessons from the photo go in once the account is set up
       await Promise.all(scanned.map((l) => setLesson(l.day, l.period, { subject: l.subject, room: l.room, color: l.color })))
       navigate('/')
@@ -96,9 +97,10 @@ export default function Onboarding() {
         open={scanning}
         onClose={() => setScanning(false)}
         subjects={subjects}
-        onCollect={(all, lessons) => {
+        onCollect={(all, lessons, start) => {
           setSubjects(all)
           setScanned(lessons)
+          setScannedStart(start)
         }}
       />
 

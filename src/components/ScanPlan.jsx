@@ -1,9 +1,11 @@
 import { useMemo, useRef, useState } from 'react'
+import { motion } from 'framer-motion'
 import { auth } from '../lib/firebase'
 import { useAuth } from '../context/AuthContext'
 import { SUBJECT_COLORS, WEEKDAYS, colorFor } from '../lib/constants'
 import Sheet from './Sheet'
 import Button from './ui/Button'
+import ScanScene from './ScanScene'
 
 // Shrinks the photo so it travels fast and stays under the server's size limit.
 function shrink(file, maxDim = 1800) {
@@ -128,12 +130,7 @@ export default function ScanPlan({ open, onClose, lessons, setLesson, clearLesso
         </div>
       )}
 
-      {step === 'busy' && (
-        <div className="flex flex-col items-center gap-3 py-10">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-[var(--color-accent)] border-t-transparent" />
-          <p className="text-sm text-[var(--color-ink-dim)]">Stundenplan wird gelesen …</p>
-        </div>
-      )}
+      {step === 'busy' && <ScanScene />}
 
       {step === 'review' && (
         <div className="flex flex-col gap-4">
@@ -146,12 +143,12 @@ export default function ScanPlan({ open, onClose, lessons, setLesson, clearLesso
                 <h3 className="mb-1.5 text-xs font-bold uppercase tracking-widest text-[var(--color-ink-faint)]">{day}</h3>
                 <div className="flex flex-col gap-1.5">
                   {list.map((r) => (
-                    <div key={r.key} className={`flex items-center gap-1.5 rounded-xl p-1 ${r.unsure ? 'ring-1 ring-[var(--color-accent)]' : ''}`}>
+                    <motion.div key={r.key} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(r.key * 0.03, 0.6), type: 'spring', stiffness: 380, damping: 28 }} className={`flex items-center gap-1.5 rounded-xl p-1 ${r.unsure ? 'ring-1 ring-[var(--color-accent)]' : ''}`}>
                       <span className="w-6 text-center text-xs font-semibold text-[var(--color-ink-faint)]">{r.period}</span>
                       <input aria-label="Fach" value={r.subject} onChange={(e) => edit(r.key, { subject: e.target.value, unsure: false })} className={`${field} flex-1`} />
                       <input aria-label="Raum" value={r.room} onChange={(e) => edit(r.key, { room: e.target.value })} placeholder="Raum" className={`${field} w-16`} />
                       <button type="button" aria-label="Entfernen" onClick={() => setRows((x) => x.filter((y) => y.key !== r.key))} className="h-9 w-8 text-lg text-[#ff6b81]">×</button>
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
               </div>

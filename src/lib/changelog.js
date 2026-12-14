@@ -1,6 +1,15 @@
 // Newest first. Add an entry (and bump package.json's version) with every production deploy.
 export const CHANGELOG = [
   {
+    version: '4.19.3',
+    date: '14.12.2026',
+    title: 'Stundenplan-Foto: Limits',
+    items: [
+      'Pro Konto sind 3 Scans am Tag möglich, mit 30 Sekunden Pause dazwischen',
+      'Ist die KI ausgelastet, springt automatisch ein zweites Modell ein',
+    ],
+  },
+  {
     version: '4.19.2',
     date: '14.12.2026',
     title: 'Stundenplan-Foto: Farben und Schulstart',

@@ -24,9 +24,19 @@ async function candidates() {
       // keep whatever was known
     }
   }
-  return [...new Set([...ALIASES, ...known.names])].slice(0, 5)
+  return [...new Set([...ALIASES, ...known.names])]
 }
-const DAILY_LIMIT = 10
+// Limits (free Gemini tier: the main Flash model allows 5 requests/minute and 20/day for the whole
+// project, Flash-Lite roughly 15/minute and 500/day). We stay clearly below that.
+const PER_USER_DAY = 3 // scans per account, day = Berlin midnight
+const PER_USER_PAUSE = 30 // seconds between two scans of one account
+const ALL_SCANS_DAY = 30 // scans over all accounts, Berlin day
+const FLASH_DAY = 15 // requests to the main model, Google's day (Pacific time)
+const FLASH_MINUTE = 4
+const LITE_DAY = 300
+const MAX_TRIES = 3
+const dayIn = (zone) => new Date().toLocaleDateString('en-CA', { timeZone: zone })
+const isLite = (model) => model.includes('lite')
 const MAX_BASE64 = 3_000_000 // Vercel allows 4.5 MB bodies
 
 const SCHEMA = {
@@ -82,17 +92,38 @@ export default async function handler(req, res) {
   const match = image.match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/)
   if (!match || match[2].length > MAX_BASE64) return res.status(400).json({ error: 'bad-image' })
 
-  // simple per-day limit, kept in a server-only document (clients cannot read it: no rule matches)
-  const day = new Date().toISOString().slice(0, 10)
-  const ref = adminDb.collection('aiUsage').doc(uid)
-  const used = await adminDb.runTransaction(async (tx) => {
-    const snap = await tx.get(ref)
-    const count = snap.exists && snap.data().day === day ? snap.data().count : 0
-    if (count >= DAILY_LIMIT) return -1
-    tx.set(ref, { day, count: count + 1 })
-    return count + 1
+  // Limits, kept in server-only documents (clients cannot read them: no security rule matches).
+  const berlin = dayIn('Europe/Berlin')
+  const pacific = dayIn('America/Los_Angeles')
+  const minute = new Date().toISOString().slice(0, 16)
+  const nowMs = Date.now()
+  const userRef = adminDb.collection('aiUsage').doc(uid)
+  const allRef = adminDb.collection('aiUsage').doc('_all')
+  const gate = await adminDb.runTransaction(async (tx) => {
+    const [u, a] = await Promise.all([tx.get(userRef), tx.get(allRef)])
+    const user = u.exists ? u.data() : {}
+    const all = a.exists ? a.data() : {}
+    const mine = user.day === berlin ? user.count || 0 : 0
+    if (mine >= PER_USER_DAY) return { error: 'limit' }
+    const wait = Math.ceil(((user.last || 0) + PER_USER_PAUSE * 1000 - nowMs) / 1000)
+    if (wait > 0) return { error: 'cooldown', wait }
+    if ((all.berlin === berlin ? all.scans || 0 : 0) >= ALL_SCANS_DAY) return { error: 'busy' }
+    const flash = all.pacific === pacific ? all.flash || 0 : 0
+    const lite = all.pacific === pacific ? all.lite || 0 : 0
+    const perMinute = all.minute === minute ? all.minuteFlash || 0 : 0
+    const useFlash = flash < FLASH_DAY && perMinute < FLASH_MINUTE
+    if (!useFlash && lite >= LITE_DAY) return { error: 'busy' }
+    tx.set(userRef, { day: berlin, count: mine + 1, last: nowMs })
+    tx.set(allRef, { ...all, berlin, scans: (all.berlin === berlin ? all.scans || 0 : 0) + 1, pacific, flash, lite, minute, minuteFlash: perMinute }, { merge: true })
+    return { useFlash }
   })
-  if (used < 0) return res.status(429).json({ error: 'limit' })
+  if (gate.error) return res.status(429).json({ error: gate.error, wait: gate.wait })
+
+  // order of the models: main one while its allowance lasts, then Lite
+  const all = await candidates()
+  const others = all.filter((m) => !ALIASES.includes(m))
+  const order = gate.useFlash ? [ALIASES[0], ALIASES[1], others[0]] : [ALIASES[1], others.find(isLite)]
+  const tries = [...new Set(order.filter(Boolean))].slice(0, MAX_TRIES)
 
   const body = JSON.stringify({
     contents: [{ parts: [{ text: PROMPT }, { inline_data: { mime_type: match[1], data: match[2] } }] }],
@@ -100,7 +131,8 @@ export default async function handler(req, res) {
   })
   let data = null
   let fail = { status: 0, detail: '' }
-  for (const model of await candidates()) {
+  let used = null
+  for (const model of tries) {
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: 'POST',
@@ -109,6 +141,7 @@ export default async function handler(req, res) {
       })
       if (r.ok) {
         data = await r.json()
+        used = model
         break
       }
       const err = await r.json().catch(() => ({}))
@@ -124,9 +157,17 @@ export default async function handler(req, res) {
   }
   if (!data) {
     // a scan that did not happen should not use up the day's allowance
-    await ref.update({ count: FieldValue.increment(-1) }).catch(() => {})
+    await Promise.all([
+      userRef.update({ count: FieldValue.increment(-1), last: 0 }),
+      allRef.update({ scans: FieldValue.increment(-1) }),
+    ]).catch(() => {})
     return res.status(502).json({ error: 'ai-failed', status: fail.status, detail: fail.detail })
   }
+
+  // count the request against the model that answered
+  await allRef
+    .update(isLite(used) ? { lite: FieldValue.increment(1) } : { flash: FieldValue.increment(1), minuteFlash: FieldValue.increment(1) })
+    .catch(() => {})
 
   try {
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text

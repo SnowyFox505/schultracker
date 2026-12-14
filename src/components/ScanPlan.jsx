@@ -47,7 +47,8 @@ function colorFromPhoto(hex) {
 }
 
 const ERRORS = {
-  limit: 'Für heute sind alle Scans verbraucht. Morgen geht es wieder.',
+  limit: 'Du hast heute alle 3 Scans genutzt. Morgen geht es wieder.',
+  busy: 'Heute sind die Scans für alle verbraucht. Morgen früh geht es wieder.',
   'bad-image': 'Das Bild konnte nicht verarbeitet werden. Probier ein anderes Foto.',
 }
 
@@ -92,6 +93,8 @@ export default function ScanPlan({ open, onClose, lessons = {}, setLesson, clear
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
         const err = new Error(data.error || 'ai-failed')
+        if (data.error === 'cooldown') err.message = 'cooldown'
+        err.wait = data.wait
         err.info = data.status ? ` (Code ${data.status}${data.detail ? `: ${data.detail}` : ''})` : ''
         throw err
       }
@@ -111,6 +114,7 @@ export default function ScanPlan({ open, onClose, lessons = {}, setLesson, clear
       setColorIdx(0)
       setStep('review')
     } catch (e) {
+      if (e.message === 'cooldown') return (setError(`Bitte warte noch ${e.wait || 30} Sekunden bis zum nächsten Scan.`), setStep('intro'))
       setError(e.message === 'empty' ? 'Ich konnte keine Stunden erkennen. Fotografiere den Plan gerade und gut beleuchtet.' : (ERRORS[e.message] || 'Das Einlesen hat nicht geklappt. Versuch es noch einmal.') + (e.info || ''))
       setStep('intro')
     }

@@ -1,8 +1,10 @@
+import { FieldValue } from 'firebase-admin/firestore'
 import { adminAuth, adminDb } from './_lib/admin.js'
 
 // Reads a photo of a timetable with Gemini and returns the lessons as JSON.
 // Open to every signed-in account (small circle of friends); the daily limit keeps it cheap.
-const MODEL = 'gemini-2.5-flash'
+// tried in this order; the next one takes over when a model is overloaded or unavailable
+const MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash']
 const DAILY_LIMIT = 10
 const MAX_BASE64 = 3_000_000 // Vercel allows 4.5 MB bodies
 
@@ -64,17 +66,40 @@ export default async function handler(req, res) {
   })
   if (used < 0) return res.status(429).json({ error: 'limit' })
 
+  const body = JSON.stringify({
+    contents: [{ parts: [{ text: PROMPT }, { inline_data: { mime_type: match[1], data: match[2] } }] }],
+    generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.1 },
+  })
+  let data = null
+  let fail = { status: 0, detail: '' }
+  for (const model of MODELS) {
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+        body,
+      })
+      if (r.ok) {
+        data = await r.json()
+        break
+      }
+      const err = await r.json().catch(() => ({}))
+      fail = { status: r.status, detail: String(err.error?.message || '').slice(0, 200) }
+      console.error('scan-plan', model, fail.status, fail.detail)
+      // a bad key or request will not get better with another model
+      if (r.status === 401 || r.status === 403) break
+    } catch (e) {
+      fail = { status: 0, detail: String(e.message || e).slice(0, 200) }
+      console.error('scan-plan', model, fail.detail)
+    }
+  }
+  if (!data) {
+    // a scan that did not happen should not use up the day's allowance
+    await ref.update({ count: FieldValue.increment(-1) }).catch(() => {})
+    return res.status(502).json({ error: 'ai-failed', status: fail.status, detail: fail.detail })
+  }
+
   try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: PROMPT }, { inline_data: { mime_type: match[1], data: match[2] } }] }],
-        generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.1 },
-      }),
-    })
-    if (!r.ok) return res.status(502).json({ error: 'ai-failed', status: r.status })
-    const data = await r.json()
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text
     const parsed = JSON.parse(text)
     const lessons = (parsed.lessons || [])

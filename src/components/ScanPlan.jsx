@@ -72,13 +72,17 @@ export default function ScanPlan({ open, onClose, lessons = {}, setLesson, clear
         body: JSON.stringify({ image }),
       })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(data.error || 'ai-failed')
+      if (!res.ok) {
+        const err = new Error(data.error || 'ai-failed')
+        err.info = data.status ? ` (Code ${data.status}${data.detail ? `: ${data.detail}` : ''})` : ''
+        throw err
+      }
       if (!data.lessons.length) throw new Error('empty')
       setRows(data.lessons.map((l, i) => ({ ...l, key: i })))
       setNote(data.note || '')
       setStep('review')
     } catch (e) {
-      setError(e.message === 'empty' ? 'Ich konnte keine Stunden erkennen. Fotografiere den Plan gerade und gut beleuchtet.' : ERRORS[e.message] || 'Das Einlesen hat nicht geklappt. Versuch es noch einmal.')
+      setError(e.message === 'empty' ? 'Ich konnte keine Stunden erkennen. Fotografiere den Plan gerade und gut beleuchtet.' : (ERRORS[e.message] || 'Das Einlesen hat nicht geklappt. Versuch es noch einmal.') + (e.info || ''))
       setStep('intro')
     }
   }

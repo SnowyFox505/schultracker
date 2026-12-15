@@ -7,7 +7,6 @@ import PageTransition from '../components/PageTransition'
 import PageTitle from '../components/PageTitle'
 import { TILE, PRESS } from '../lib/tile'
 import { DESIGNS, useOwnDesign } from '../lib/design'
-import { BubbleIcon } from '../components/navIcons'
 
 const svg = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }
 
@@ -46,7 +45,6 @@ export default function Settings() {
   const pushLabel = push.enabled ? `An, ${push.homework?.time || '18:00'} Uhr` : 'Aus'
   const own = useOwnDesign()
   const designName = (DESIGNS.find((d) => d.id === (own || profile?.design)) || DESIGNS[1]).name
-  const bubbleLabel = profile?.bubbleId ? `Code ${profile.bubbleId}` : 'Nicht beigetreten'
 
   return (
     <PageTransition>
@@ -75,11 +73,11 @@ export default function Settings() {
         <Row i={1} to="/einstellungen/app" icon={<RefreshIcon />} title="App" hint="Update, Neues, Aufräumen" />
       </div>
 
-      <h2 className="mb-3 mt-7 text-xs font-semibold uppercase tracking-widest text-[var(--color-ink-faint)]">Deine Bereiche</h2>
-      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 max-md:[&>*:last-child:nth-child(odd)]:col-span-2">
+      {/* wide screens have these in the side bar or bottom bar already */}
+      <h2 className="mb-3 mt-7 text-xs font-semibold uppercase tracking-widest text-[var(--color-ink-faint)] md:hidden">Deine Bereiche</h2>
+      <div className="grid grid-cols-2 gap-2.5 md:hidden">
         <Row i={2} to="/notizen" icon={<NoteIcon />} title="Notizen" hint="Texte und Handschrift" />
         <Row i={2} to="/projekte" icon={<ProjectIcon />} title="Projekte" hint="Pro Schulprojekt" />
-        <Row i={2} to="/bubble" icon={<BubbleIcon />} title="Bubble" hint={bubbleLabel} />
       </div>
 
       <p className="mt-10 text-center text-xs text-[var(--color-ink-faint)]">Developer: Leopold N.</p>

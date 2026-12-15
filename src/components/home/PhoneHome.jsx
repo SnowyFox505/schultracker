@@ -167,9 +167,20 @@ function Row({ id, index, size, data, hasTasks, onMove, onRemove }) {
   const [lifted, setLifted] = useState(false)
 
   // after a swap the row sits at its new natural place: put it back under the finger
+  const lastTop = useRef(null)
   useLayoutEffect(() => {
+    const el = row.current
     d.current.swapping = false
-    if (d.current.on) place()
+    if (d.current.on) {
+      place()
+    } else if (lastTop.current != null) {
+      // a widget that was pushed aside slides (with a little bounce) to its new place instead of jumping
+      const delta = lastTop.current - el.offsetTop
+      if (Math.abs(delta) > 1 && el.animate) {
+        el.animate([{ transform: `translateY(${delta}px)` }, { transform: 'translateY(0)' }], { duration: 320, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1.12)' })
+      }
+    }
+    lastTop.current = el.offsetTop
   }, [index]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function place() {

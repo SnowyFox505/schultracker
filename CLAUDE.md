@@ -25,6 +25,10 @@ There is no automated test suite. Node is pinned to 22.x.
 
 `version` in `package.json` (also in `package-lock.json`), always shown as X.Y.Z. Minor for a new deploy, patch for a follow-up fix to the one just shipped, major only when the user says so. Every deploy gets a git commit and an entry at the top of `src/lib/changelog.js` (date, short German title, 1–5 plain bullets), shown under Einstellungen → "Was ist neu".
 
+**Release rhythm (since 15.12.2026):** at most ONE normal (minor) update per day. Collect changes, bundle them into one release, and don't ship every small step as its own version. A patch (X.Y.Z+1) is only for a fix after testing the release. Several same-day releases get merged into one changelog entry (headings via `{ heading: '…' }` items). Silent fixes (no version, no changelog entry) are fine when the user asks for it.
+
+**Before publishing:** when the user says a topic is finished, do NOT deploy right away. First check `TODO.md` and the conversation for anything else planned for today, and decide how to number: a minor release (e.g. 4.20.0) may bundle several features, so collect them into one release and one changelog entry. Tell the user what is still open and ask whether to publish now or keep collecting. Ship only on their go-ahead.
+
 ## Architecture
 
 Vite + React 19 + React Router 7 (`BrowserRouter`) + Tailwind v4 (tokens in `src/index.css`, no config file) + Framer Motion + Firebase Auth/Firestore + `vite-plugin-pwa` (`autoUpdate`) + Vercel functions in `api/`.

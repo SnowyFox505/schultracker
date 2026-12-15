@@ -3,7 +3,7 @@ import { collection, deleteDoc, doc, getDocs } from 'firebase/firestore'
 import { db } from './firebase'
 import { leaveBubble } from './bubble'
 
-const SUBCOLLECTIONS = ['schedule', 'breaks', 'devices', 'bubbleState', 'homework', 'tests', 'notes', 'projects']
+const SUBCOLLECTIONS = ['schedule', 'breaks', 'devices', 'bubbleState', 'homework', 'tests', 'notes', 'projects', 'grades']
 
 // Google-only accounts have no password; they confirm through the Google popup instead.
 export const usesPassword = (user) => !!user?.providerData.some((p) => p.providerId === 'password')

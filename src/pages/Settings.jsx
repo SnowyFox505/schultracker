@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import Shine, { flyIn } from '../components/Shine'
-import { ProjectIcon } from '../components/navIcons'
+import { GradesIcon, ProjectIcon } from '../components/navIcons'
 import { useAuth } from '../context/AuthContext'
 import PageTransition from '../components/PageTransition'
 import PageTitle from '../components/PageTitle'
@@ -77,6 +77,7 @@ export default function Settings() {
 
       <h2 className="mb-3 mt-7 text-xs font-semibold uppercase tracking-widest text-[var(--color-ink-faint)]">Deine Bereiche</h2>
       <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
+        <Row i={2} to="/noten" icon={<GradesIcon />} title="Noten" hint="Schnitt und Rechner" />
         <Row i={2} to="/projekte" icon={<ProjectIcon />} title="Projekte" hint="Pro Schulprojekt" />
         <Row i={2} to="/bubble" icon={<BubbleIcon />} title="Bubble" hint={bubbleLabel} />
       </div>

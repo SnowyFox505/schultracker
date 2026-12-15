@@ -6,7 +6,7 @@ import { useMediaQuery } from '../lib/useMediaQuery'
 
 // Phones: five places, the rest sits at the top of the screen and on Home. Wide screens (when the
 // bar is chosen there) have room for all.
-const PHONE_ITEMS = NAV_ITEMS.filter((item) => item.to !== '/bubble' && item.to !== '/projekte')
+const PHONE_ITEMS = NAV_ITEMS.filter((item) => item.to !== '/bubble' && item.to !== '/projekte' && item.to !== '/noten')
 const WIDE_ITEMS = [...NAV_ITEMS, SETTINGS_ITEM]
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v))

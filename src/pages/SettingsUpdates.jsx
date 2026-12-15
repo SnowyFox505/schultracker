@@ -81,7 +81,11 @@ export default function SettingsUpdates() {
               {entry.date && <span className="shrink-0 text-xs text-[var(--color-ink-faint)]">{entry.date}</span>}
             </div>
             <ul className="flex flex-col gap-1 pl-1">
-              {entry.items.map((item, j) => (
+              {entry.items.map((item, j) => item.heading ? (
+                <li key={item.heading} className="mt-2.5 text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-faint)] first:mt-0">
+                  {item.heading}
+                </li>
+              ) : (
                 <motion.li
                   key={item}
                   className="flex gap-2 text-sm text-[var(--color-ink-dim)]"

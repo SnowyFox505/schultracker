@@ -8,7 +8,7 @@ import { WIDGETS } from './widgets'
 import PageTransition from '../PageTransition'
 import ActionToast from '../ActionToast'
 import Sheet from '../Sheet'
-import { TaskIcon, ClockIcon, GridIcon, ProjectIcon } from '../navIcons'
+import { TaskIcon, ClockIcon, GridIcon, GradesIcon, ProjectIcon } from '../navIcons'
 import { useAuth } from '../../context/AuthContext'
 import { useFeedback } from '../../lib/useFeedback'
 import { useMediaQuery } from '../../lib/useMediaQuery'
@@ -296,6 +296,14 @@ function Classic({ data }) {
             </div>
           )}
         </Section>
+
+        <Link to="/noten" className={`mt-2.5 flex items-center gap-3 p-3.5 text-[15px] font-semibold md:hidden ${TILE} ${PRESS}`}>
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#6ee7a126] text-[#6ee7a1]">
+            <GradesIcon />
+          </span>
+          <span className="flex-1">Noten</span>
+          <span aria-hidden="true" className="text-[var(--color-ink-faint)]">›</span>
+        </Link>
 
         {/* mobile has no Projekte tab, so this is the way in */}
         <Link to="/projekte" className={`mt-2.5 flex items-center gap-3 p-3.5 text-[15px] font-semibold md:hidden ${TILE} ${PRESS}`}>

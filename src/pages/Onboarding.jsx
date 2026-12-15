@@ -13,8 +13,9 @@ import { applyDesign } from '../lib/design'
 import { GridIcon, TaskIcon, ClockIcon, NoteIcon } from '../components/navIcons'
 import { SUBJECT_COLORS, colorFor } from '../lib/constants'
 
-const TOTAL_STEPS = 5
-const DESIGN_STEP = 3
+const TOTAL_STEPS = 6
+const GRADES_STEP = 3
+const DESIGN_STEP = 4
 const DEFAULT_DESIGN = 'glut'
 
 export default function Onboarding() {
@@ -31,6 +32,7 @@ export default function Onboarding() {
   const [selectedColor, setSelectedColor] = useState(SUBJECT_COLORS[0].id)
   const [busy, setBusy] = useState(false)
   const [design, setDesign] = useState(DEFAULT_DESIGN)
+  const [gradeSystem, setGradeSystem] = useState('note')
   const { setLesson } = useSchedule()
   const [scanning, setScanning] = useState(false)
   const [scanned, setScanned] = useState([])
@@ -78,7 +80,7 @@ export default function Onboarding() {
   async function finish() {
     setBusy(true)
     try {
-      await completeOnboarding({ name: name.trim(), subjects, design, ...(scannedStart && { schoolStart: scannedStart }) })
+      await completeOnboarding({ name: name.trim(), subjects, design, gradeSystem, ...(scannedStart && { schoolStart: scannedStart }) })
       // the lessons from the photo go in once the account is set up
       await Promise.all(scanned.map((l) => setLesson(l.day, l.period, { subject: l.subject, room: l.room, color: l.color })))
       navigate('/')
@@ -232,7 +234,36 @@ export default function Onboarding() {
               </Step>
             )}
 
-            {step === 4 && (
+            {step === GRADES_STEP && (
+              <Step key="grades" direction={direction}>
+                <h1 className="mb-2 font-[var(--font-display)] text-4xl font-extrabold leading-tight">Deine Noten</h1>
+                <p className="mb-6 text-[var(--color-ink-dim)]">
+                  Wie wird bei dir bewertet? Das nutzt der Notenschnitt. Du kannst es jederzeit auf der Noten-Seite ändern.
+                </p>
+                <div className="flex flex-col gap-3">
+                  {[
+                    { id: 'note', title: 'Noten 1 bis 6', hint: 'Die 1 ist am besten' },
+                    { id: 'punkte', title: 'Punkte 0 bis 15', hint: 'Oberstufe, 15 ist am besten' },
+                  ].map((o) => (
+                    <button
+                      key={o.id}
+                      type="button"
+                      onClick={() => setGradeSystem(o.id)}
+                      className="rounded-2xl border-2 p-4 text-left transition-colors active:scale-[0.98]"
+                      style={{
+                        borderColor: gradeSystem === o.id ? 'var(--color-accent)' : 'var(--color-border)',
+                        background: gradeSystem === o.id ? 'var(--color-accent-soft)' : 'var(--color-surface)',
+                      }}
+                    >
+                      <span className="block text-[17px] font-bold">{o.title}</span>
+                      <span className="block text-sm text-[var(--color-ink-dim)]">{o.hint}</span>
+                    </button>
+                  ))}
+                </div>
+              </Step>
+            )}
+
+            {step === 5 && (
               <Step key="ready" direction={direction}>
                 <motion.h1
                   initial={{ opacity: 0, scale: 0.9 }}

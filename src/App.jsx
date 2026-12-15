@@ -10,6 +10,7 @@ import Stundenplan from './pages/Stundenplan'
 import Hausaufgaben from './pages/Hausaufgaben'
 import Pruefungen from './pages/Pruefungen'
 import Notizen from './pages/Notizen'
+import Noten from './pages/Noten'
 import Bubble from './pages/Bubble'
 import Settings from './pages/Settings'
 import SettingsSubjects from './pages/SettingsSubjects'
@@ -43,6 +44,7 @@ export default function App() {
           <Route path="/hausaufgaben" element={<Hausaufgaben />} />
           <Route path="/pruefungen" element={<Pruefungen />} />
           <Route path="/notizen" element={<Notizen />} />
+          <Route path="/noten" element={<Noten />} />
           <Route path="/bubble" element={<Bubble />} />
           <Route path="/projekte" element={<Projekte />} />
           <Route path="/projekte/:id" element={<ProjektDetail />} />

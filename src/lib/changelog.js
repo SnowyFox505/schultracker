@@ -1,50 +1,33 @@
 // Newest first. Add an entry (and bump package.json's version) with every production deploy.
 export const CHANGELOG = [
   {
+    version: '4.20.0',
+    date: '15.12.2026',
+    title: 'Noten und Notenschnitt',
+    items: [
+      'Neuer Bereich „Noten“: Note eintragen in drei Taps, Schnitt pro Fach, pro Halbjahr und fürs ganze Schuljahr, mit Ring und Fächer-Karten (Handy: über Heute und Einstellungen, iPad und Computer: eigener Tab)',
+      'Probe-Rechner: Probe-Noten ausprobieren, ohne etwas zu speichern, und sehen, welche Note du für deinen Wunsch-Schnitt brauchst',
+      'Noten (1 bis 6) oder Punkte (0 bis 15), beim Einrichten wählbar und später änderbar',
+      'Eigene Arten wie Schulaufgabe, Test oder Referat mit eigenem Namen und eigener Gewichtung, auch Standardarten lassen sich umbenennen oder löschen',
+      'Datum, Halbjahr und Notiz sind optional; die Seite merkt sich, wo du zuletzt warst',
+    ],
+  },
+  {
     version: '4.19.3',
     date: '14.12.2026',
-    title: 'Stundenplan-Foto: Limits',
+    title: 'Stundenplan per Foto, Termine im Stundenplan, schöneres Anpassen',
     items: [
-      'Pro Konto sind 3 Scans am Tag möglich, mit 30 Sekunden Pause dazwischen',
-      'Ist die KI ausgelastet, springt automatisch ein zweites Modell ein',
-    ],
-  },
-  {
-    version: '4.19.2',
-    date: '14.12.2026',
-    title: 'Stundenplan-Foto: Farben und Schulstart',
-    items: [
-      'Die Fachfarben werden aus dem Foto übernommen',
-      'Neue Fächer bekommen einen eigenen Farb-Schritt, auch mit eigener Farbe aus dem Farbrad',
-      'Schulstart lässt sich direkt in der Vorschau eintragen',
-    ],
-  },
-  {
-    version: '4.19.1',
-    date: '14.12.2026',
-    title: 'Stundenplan-Foto auch bei Einrichtung und Fächern',
-    items: [
-      'Beim Einrichten (Schritt „Deine Fächer“) kannst du den Stundenplan abfotografieren',
-      'Auch unter Einstellungen → Fächer und Farben',
-    ],
-  },
-  {
-    version: '4.19.0',
-    date: '14.12.2026',
-    title: 'Stundenplan per Foto',
-    items: [
-      'Im Stundenplan unter „Bearbeiten“ lässt sich ein Foto einlesen, die Fächer und Stunden werden vorgeschlagen und vor dem Übernehmen geprüft',
-      'Mit Fortschritts-Animation, bis zu 10 Scans pro Tag',
-    ],
-  },
-  {
-    version: '4.18.0',
-    date: '14.12.2026',
-    title: 'Termine im Stundenplan, schöneres Anpassen am Handy',
-    items: [
-      'Stundenplan: Schalter „Termine“ zeigt fällige Hausaufgaben, Tests und Termine der Woche klein unter den Tagen',
-      'Startseite anpassen am Handy: echte Live-Vorschau der Felder, Ziehen am Griff, Größe sofort sichtbar',
+      { heading: 'Stundenplan per Foto' },
+      'Im Stundenplan unter „Bearbeiten“ lässt sich ein Foto einlesen: Fächer und Stunden werden vorgeschlagen und vor dem Übernehmen geprüft, mit Fortschritts-Animation',
+      'Auch beim Einrichten (Schritt „Deine Fächer“) und unter Einstellungen → Fächer und Farben',
+      'Die Fachfarben und der Schulstart kommen aus dem Foto, neue Fächer bekommen einen eigenen Farb-Schritt mit Farbrad',
+      'Fair für alle: 3 Scans pro Konto und Tag, 30 Sekunden Pause, ist die KI ausgelastet springt ein zweites Modell ein',
+      { heading: 'Stundenplan' },
+      'Schalter „Termine“ zeigt fällige Hausaufgaben, Tests und Termine der Woche klein unter den Tagen',
+      { heading: 'Startseite anpassen am Handy' },
+      'Echte Live-Vorschau der Felder, Ziehen am Griff (am iPhone auch durch langes Drücken), Größe sofort sichtbar',
       'Beim „Dazuholen“ gibt es ein Auge mit Vorschau des Feldes',
+      { heading: 'Sonst' },
       'Neuer Glas-Schalter, auch bei „Alte Tests“ in den Einstellungen',
     ],
   },

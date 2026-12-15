@@ -1,9 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import Sheet from '../Sheet'
+import WidgetPreview from './WidgetPreview'
 import { WIDGETS, isConfigurable } from './widgets'
 import { PHONE_WIDGETS } from './phoneWidgets'
 import { GearIcon } from './WidgetGrid'
-import { SettingsFields } from './gradeWidgets'
 import { baseId, newInstanceId, setPhoneItems, setPhonePreset, setPhoneSize } from '../../lib/homeLayout'
 import { TILE } from '../../lib/tile'
 
@@ -119,68 +118,8 @@ export function PhoneEditor({ preset, items, sizes, data, onDone, onRemove, onCo
         </>
       )}
 
-      <Sheet open={!!preview} onClose={() => setPreview(null)} title={preview ? ALL[preview.base].name : ''}>
-        {preview && (
-          <div>
-            <Skeleton tall />
-            <div className="pointer-events-none my-3 grid grid-cols-2 gap-3">
-              {(() => {
-                const { Component, half } = ALL[preview.base]
-                return (
-                  <div className={half ? 'min-w-0' : 'col-span-2 min-w-0'}>
-                    <Component id={preview.id} data={data} size={preview.size} width={1} hasTasks={hasTasks} />
-                  </div>
-                )
-              })()}
-            </div>
-            <Skeleton />
-            {/* size and options can be chosen here, before the widget is added */}
-            <div className="mt-5">
-              {ALL[preview.base].sizes && (
-                <div className="mb-5">
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-[var(--color-ink-faint)]">Größe</p>
-                  <div role="group" aria-label="Größe" className="flex w-fit gap-1 rounded-full bg-[var(--color-surface-2)] p-1">
-                    {[
-                      ['s', 'Klein'],
-                      ['m', 'Mittel'],
-                      ['l', 'Groß'],
-                    ].map(([key, text]) => (
-                      <button
-                        key={key}
-                        type="button"
-                        aria-pressed={preview.size === key}
-                        onClick={() => setPreview({ ...preview, size: key })}
-                        className={`min-h-9 rounded-full px-4 text-sm font-bold transition-colors ${preview.size === key ? 'bg-[var(--color-accent)] text-black' : 'text-[var(--color-ink-faint)]'}`}
-                      >
-                        {text}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {ALL[preview.base].fields && <SettingsFields id={preview.id} />}
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                addWidget(preview.base, preview)
-                setPreview(null)
-              }}
-              className="mt-5 min-h-12 w-full rounded-full bg-[var(--color-accent)] text-sm font-bold text-black"
-            >
-              Hinzufügen
-            </button>
-          </div>
-        )}
-      </Sheet>
+      <WidgetPreview preview={preview} setPreview={setPreview} defs={ALL} data={data} hasTasks={hasTasks} onAdd={(p) => addWidget(p.base, p)} />
     </div>
-  )
-}
-
-// A grey placeholder where other widgets would be.
-function Skeleton({ tall }) {
-  return (
-    <div aria-hidden="true" className={`animate-pulse rounded-3xl bg-[var(--chip-bg)] ${tall ? 'h-20' : 'h-14'}`} />
   )
 }
 

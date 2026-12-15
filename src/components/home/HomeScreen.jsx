@@ -6,6 +6,7 @@ import HomeTour from './HomeTour'
 import { PhoneEditor, PhoneWidgets } from './PhoneHome'
 import { WIDGETS } from './widgets'
 import { WidgetSettings } from './gradeWidgets'
+import WidgetPreview from './WidgetPreview'
 import PageTransition from '../PageTransition'
 import ActionToast from '../ActionToast'
 import Sheet from '../Sheet'
@@ -37,6 +38,7 @@ export default function HomeScreen({ data }) {
   }, [params, setParams])
   const [adding, setAdding] = useState(false)
   const [configFor, setConfigFor] = useState(null)
+  const [preview, setPreview] = useState(null)
   const [width, setWidth] = useState(0)
   const { toast, removeWithUndo } = useFeedback()
 
@@ -81,18 +83,19 @@ export default function HomeScreen({ data }) {
     )
   }
 
-  function add(base) {
+  // `ready`: set up in the preview (id and size), so no settings window afterwards
+  function add(base, ready) {
     // widgets that can come several times get an id of their own
-    const id = WIDGETS[base].multi ? newInstanceId(base) : base
+    const id = ready?.id || (WIDGETS[base].multi ? newInstanceId(base) : base)
     // goes to the end of the column that is shortest right now
     const cols = columnsFor(width, custom.cols)
     const nodes = [...document.querySelectorAll('[data-widget]')]
     const heights = Object.fromEntries(nodes.map((n) => [n.dataset.widget, n.offsetHeight]))
     const { bottoms } = arrange(custom.items, cols, heights, GAP)
     const x = bottoms.indexOf(Math.min(...bottoms))
-    setCustom({ ...custom, items: [...custom.items, { id, x, w: 1, size: 'm' }] })
+    setCustom({ ...custom, items: [...custom.items, { id, x, w: 1, size: ready?.size || 'm' }] })
     setAdding(false)
-    if (WIDGETS[base].fields) setConfigFor(id)
+    if (!ready && WIDGETS[base].fields) setConfigFor(id)
     setTimeout(() => document.querySelector(`[data-widget="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 350)
   }
 
@@ -218,16 +221,34 @@ export default function HomeScreen({ data }) {
         {missing.length === 0 && <p className="text-sm text-[var(--color-ink-dim)]">Alle Widgets sind schon drauf.</p>}
         <div className="flex flex-col gap-2">
           {missing.map((id) => (
-            <button key={id} type="button" onClick={() => add(id)} className="flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-[var(--color-surface-2)] px-4 py-2.5 text-left">
-              <span className="min-w-0">
-                <span className="block font-semibold">{WIDGETS[id].name}</span>
-                <span className="block text-xs text-[var(--color-ink-faint)]">{WIDGETS[id].hint}</span>
-              </span>
-              <span aria-hidden="true" className="text-2xl text-[var(--color-accent)]">+</span>
-            </button>
+            <div key={id} className="flex min-h-14 items-center rounded-2xl bg-[var(--color-surface-2)]">
+              <button type="button" onClick={() => add(id)} className="flex min-h-14 min-w-0 flex-1 items-center justify-between gap-3 py-2.5 pl-4 text-left">
+                <span className="min-w-0">
+                  <span className="block font-semibold">{WIDGETS[id].name}</span>
+                  <span className="block text-xs text-[var(--color-ink-faint)]">{WIDGETS[id].hint}</span>
+                </span>
+                <span aria-hidden="true" className="text-2xl text-[var(--color-accent)]">+</span>
+              </button>
+              <button
+                type="button"
+                aria-label={`${WIDGETS[id].name} ansehen`}
+                onClick={() => {
+                  setAdding(false)
+                  setPreview({ base: id, id: WIDGETS[id].multi ? newInstanceId(id) : id, size: 'm' })
+                }}
+                className="flex h-14 w-14 shrink-0 items-center justify-center text-[var(--color-ink-dim)]"
+              >
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
           ))}
         </div>
       </Sheet>
+
+      <WidgetPreview preview={preview} setPreview={setPreview} defs={WIDGETS} data={widgetData} hasTasks={Boolean(custom?.items.some((i) => i.id === 'tasks'))} onAdd={(p) => add(p.base, p)} />
     </>
   )
 }

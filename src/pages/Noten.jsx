@@ -8,6 +8,7 @@ import {
   defaultWeight,
   kindLabel,
   fmt,
+  gradeWord,
   qualityColor,
   gradeYear,
   schoolYearOf,
@@ -47,12 +48,6 @@ const SCOPES = [
   { id: '2', label: '2. Halbjahr' },
   { id: 'all', label: 'Gesamtjahr' },
 ]
-// Wort zum Durchschnitt, nur bei Noten (1 bis 6).
-function gradeWord(v, system) {
-  if (v == null || system.id !== 'note') return ''
-  const r = Math.round(v)
-  return ['', 'sehr gut', 'gut', 'befriedigend', 'ausreichend', 'mangelhaft', 'ungenügend'][Math.min(6, Math.max(1, r))]
-}
 
 const readLS = (k, d) => {
   try {

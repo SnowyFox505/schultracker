@@ -124,6 +124,42 @@ function subscribePhone(notify) {
 
 export const usePhoneLayout = () => useSyncExternalStore(subscribePhone, () => phone)
 
+// ---- widget settings -----------------------------------------------------------
+// Some widgets can be added several times ("Schnitt Mathe", "Schnitt Englisch"). Their id is
+// "base:xxxxx"; their settings live here per device, next to the layouts, keyed by that id.
+const CONFIG_KEY = 'homeWidgetConfig'
+export const baseId = (id) => String(id).split(':')[0]
+export const newInstanceId = (base) => `${base}:${Math.random().toString(36).slice(2, 7)}`
+
+function readConfigs() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CONFIG_KEY))
+    return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {}
+  } catch {
+    return {}
+  }
+}
+
+let configs = readConfigs()
+const configListeners = new Set()
+
+export function setWidgetConfig(id, values) {
+  configs = { ...configs, [id]: { ...configs[id], ...values } }
+  try {
+    localStorage.setItem(CONFIG_KEY, JSON.stringify(configs))
+  } catch {
+    // private mode: only lasts until the app is closed
+  }
+  configListeners.forEach((notify) => notify())
+}
+
+function subscribeConfigs(notify) {
+  configListeners.add(notify)
+  return () => configListeners.delete(notify)
+}
+
+export const useWidgetConfigs = () => useSyncExternalStore(subscribeConfigs, () => configs)
+
 // ---- geometry ----------------------------------------------------------------
 
 export const columnsFor = (width, wanted) => Math.min(wanted, width >= 1000 ? 3 : width >= 600 ? 2 : 1)

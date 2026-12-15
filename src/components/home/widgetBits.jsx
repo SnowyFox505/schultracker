@@ -13,14 +13,15 @@ export const colorOf = (data, name, fallback = ACCENT) => subjectColor(name, dat
 export const dayMonth = (iso) => new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })
 export const hhmm = (min) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`
 
-export function Box({ title, to, children, className = '' }) {
+// `title` may be more than text (a coloured dot and a name); `aria` is then what a screen reader says.
+export function Box({ title, aria, to, children, className = '' }) {
   return (
     <section className={`p-5 ${TILE} ${className}`}>
       {title && (
         <h2 className={`mb-3 flex items-center justify-between ${label}`}>
           {title}
           {to && (
-            <Link to={to} aria-label={`${title} öffnen`} className="-m-2 p-2 text-lg leading-none">
+            <Link to={to} aria-label={`${aria || title} öffnen`} className="-m-2 p-2 text-lg leading-none">
               ›
             </Link>
           )}

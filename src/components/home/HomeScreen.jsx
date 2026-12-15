@@ -5,6 +5,7 @@ import WidgetGrid from './WidgetGrid'
 import HomeTour from './HomeTour'
 import { PhoneEditor, PhoneWidgets } from './PhoneHome'
 import { WIDGETS } from './widgets'
+import { WidgetSettings } from './gradeWidgets'
 import PageTransition from '../PageTransition'
 import ActionToast from '../ActionToast'
 import Sheet from '../Sheet'
@@ -12,7 +13,7 @@ import { TaskIcon, ClockIcon, GridIcon, NoteIcon, ProjectIcon } from '../navIcon
 import { useAuth } from '../../context/AuthContext'
 import { useFeedback } from '../../lib/useFeedback'
 import { useMediaQuery } from '../../lib/useMediaQuery'
-import { GAP, PRESETS, arrange, columnsFor, setCustom, setPreset, startFrom, useHomeLayout, setPhoneItems, usePhoneLayout } from '../../lib/homeLayout'
+import { GAP, PRESETS, newInstanceId, arrange, columnsFor, setCustom, setPreset, startFrom, useHomeLayout, setPhoneItems, usePhoneLayout } from '../../lib/homeLayout'
 import { daysUntil } from '../../lib/projects'
 import { subjectColor } from '../../lib/constants'
 import { TILE, PRESS } from '../../lib/tile'
@@ -35,6 +36,7 @@ export default function HomeScreen({ data }) {
     if (params.has('anpassen')) setParams({}, { replace: true })
   }, [params, setParams])
   const [adding, setAdding] = useState(false)
+  const [configFor, setConfigFor] = useState(null)
   const [width, setWidth] = useState(0)
   const { toast, removeWithUndo } = useFeedback()
 
@@ -79,7 +81,9 @@ export default function HomeScreen({ data }) {
     )
   }
 
-  function add(id) {
+  function add(base) {
+    // widgets that can come several times get an id of their own
+    const id = WIDGETS[base].multi ? newInstanceId(base) : base
     // goes to the end of the column that is shortest right now
     const cols = columnsFor(width, custom.cols)
     const nodes = [...document.querySelectorAll('[data-widget]')]
@@ -88,6 +92,7 @@ export default function HomeScreen({ data }) {
     const x = bottoms.indexOf(Math.min(...bottoms))
     setCustom({ ...custom, items: [...custom.items, { id, x, w: 1, size: 'm' }] })
     setAdding(false)
+    if (WIDGETS[base].fields) setConfigFor(id)
     setTimeout(() => document.querySelector(`[data-widget="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 350)
   }
 
@@ -100,7 +105,7 @@ export default function HomeScreen({ data }) {
     )
   }
 
-  const missing = custom ? Object.keys(WIDGETS).filter((id) => !custom.items.some((i) => i.id === id)) : []
+  const missing = custom ? Object.keys(WIDGETS).filter((id) => WIDGETS[id].multi || !custom.items.some((i) => i.id === id)) : []
 
   return (
     <>
@@ -161,7 +166,7 @@ export default function HomeScreen({ data }) {
           </div>
         )}
 
-        {phoneEditing && <PhoneEditor preset={phone.preset} items={phone.items} sizes={phone.sizes} data={widgetData} onDone={() => setEditing(false)} onRemove={removeFromPhone} />}
+        {phoneEditing && <PhoneEditor preset={phone.preset} items={phone.items} sizes={phone.sizes} data={widgetData} onDone={() => setEditing(false)} onRemove={removeFromPhone} onConfigure={setConfigFor} />}
 
         {!wide ? (
           !phoneEditing && (
@@ -184,7 +189,7 @@ export default function HomeScreen({ data }) {
           <Classic data={data} />
         ) : (
           <>
-            <WidgetGrid key={preset} layout={layout} data={widgetData} editing={canEdit} onChange={setCustom} onWidth={setWidth} />
+            <WidgetGrid key={preset} layout={layout} data={widgetData} editing={canEdit} onChange={setCustom} onWidth={setWidth} onConfigure={setConfigFor} />
             {layout.items.length === 0 && (
               <div className={`p-8 text-center ${TILE}`}>
                 <p className="mb-3 text-[var(--color-ink-dim)]">Hier ist noch nichts drauf.</p>
@@ -205,6 +210,7 @@ export default function HomeScreen({ data }) {
       </PageTransition>
 
       <ActionToast toast={toast} />
+      <WidgetSettings id={configFor} onClose={() => setConfigFor(null)} />
 
       {wide && touring && <HomeTour onFinish={() => endTour(false)} onSkip={() => endTour(true)} />}
 

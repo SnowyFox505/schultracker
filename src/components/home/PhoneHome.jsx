@@ -1,23 +1,27 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Sheet from '../Sheet'
-import { WIDGETS } from './widgets'
+import { WIDGETS, isConfigurable } from './widgets'
 import { PHONE_WIDGETS } from './phoneWidgets'
-import { setPhoneItems, setPhonePreset, setPhoneSize } from '../../lib/homeLayout'
+import { GearIcon } from './WidgetGrid'
+import { SettingsFields } from './gradeWidgets'
+import { baseId, newInstanceId, setPhoneItems, setPhonePreset, setPhoneSize } from '../../lib/homeLayout'
 import { TILE } from '../../lib/tile'
 
 // Phone: the phone's own widgets first, they are the ones made for this screen.
 const ALL = { ...PHONE_WIDGETS, ...WIDGETS }
+// ids of widgets that can come several times look like "gradesubject:ab12"
+const defOf = (id) => ALL[id] || ALL[baseId(id)]
 
 export function PhoneWidgets({ items, sizes, data }) {
-  const shown = items.filter((id) => ALL[id])
+  const shown = items.filter((id) => defOf(id))
   const hasTasks = shown.includes('tasks')
   return (
     <div className="grid grid-cols-2 gap-3">
       {shown.map((id) => {
-        const { Component, half } = ALL[id]
+        const { Component, half } = defOf(id)
         return (
           <div key={id} data-phone-widget={id} className={half ? 'min-w-0' : 'col-span-2 min-w-0'}>
-            <Component data={data} size={sizes[id] || 'm'} width={1} hasTasks={hasTasks} />
+            <Component id={id} data={data} size={sizes[id] || 'm'} width={1} hasTasks={hasTasks} />
           </div>
         )
       })}
@@ -27,10 +31,19 @@ export function PhoneWidgets({ items, sizes, data }) {
 
 // Editing shows the real widgets, live, in a list that can be reordered by their handle. The widgets
 // themselves are not tappable here, so nothing navigates away while arranging.
-export function PhoneEditor({ preset, items, sizes, data, onDone, onRemove }) {
+export function PhoneEditor({ preset, items, sizes, data, onDone, onRemove, onConfigure }) {
   const custom = preset === 'custom'
-  const shown = items.filter((id) => ALL[id])
-  const missing = Object.keys(ALL).filter((id) => !shown.includes(id))
+  const shown = items.filter((id) => defOf(id))
+  const missing = Object.keys(ALL).filter((id) => ALL[id].multi || !shown.includes(id))
+
+  // a widget that can come several times is added as a new copy, and its settings open right away
+  // `ready`: it was already set up in the preview, so no settings window afterwards
+  function addWidget(base, ready) {
+    const id = ready?.id || (ALL[base].multi ? newInstanceId(base) : base)
+    setPhoneItems([...shown, id])
+    if (ready?.size && ready.size !== 'm') setPhoneSize(id, ready.size)
+    if (!ready && ALL[base].fields) onConfigure?.(id)
+  }
   const hasTasks = shown.includes('tasks')
   const [preview, setPreview] = useState(null)
 
@@ -75,7 +88,7 @@ export function PhoneEditor({ preset, items, sizes, data, onDone, onRemove }) {
           {shown.length === 0 && <p className="mb-3 text-sm text-[var(--color-ink-dim)]">Noch nichts drauf. Hol dir unten etwas dazu.</p>}
           <div className="flex flex-col gap-4">
             {shown.map((id, index) => (
-              <Row key={id} id={id} index={index} size={sizes[id] || 'm'} data={data} hasTasks={hasTasks} onMove={move} onRemove={onRemove} />
+              <Row key={id} id={id} index={index} size={sizes[id] || 'm'} data={data} hasTasks={hasTasks} onMove={move} onRemove={onRemove} onConfigure={onConfigure} />
             ))}
           </div>
 
@@ -85,14 +98,14 @@ export function PhoneEditor({ preset, items, sizes, data, onDone, onRemove }) {
               <div className="flex flex-col gap-2">
                 {missing.map((id) => (
                   <div key={id} className={`flex min-h-14 items-center ${TILE}`}>
-                    <button type="button" onClick={() => setPhoneItems([...shown, id])} className="flex min-h-14 min-w-0 flex-1 items-center justify-between gap-3 py-2.5 pl-4 text-left">
+                    <button type="button" onClick={() => addWidget(id)} className="flex min-h-14 min-w-0 flex-1 items-center justify-between gap-3 py-2.5 pl-4 text-left">
                       <span className="min-w-0">
                         <span className="block font-semibold">{ALL[id].name}</span>
                         <span className="block text-xs text-[var(--color-ink-faint)]">{ALL[id].hint}</span>
                       </span>
                       <span aria-hidden="true" className="text-2xl text-[var(--color-accent)]">+</span>
                     </button>
-                    <button type="button" aria-label={`${ALL[id].name} ansehen`} onClick={() => setPreview(id)} className="flex h-14 w-14 shrink-0 items-center justify-center text-[var(--color-ink-dim)]">
+                    <button type="button" aria-label={`${ALL[id].name} ansehen`} onClick={() => setPreview({ base: id, id: ALL[id].multi ? newInstanceId(id) : id, size: 'm' })} className="flex h-14 w-14 shrink-0 items-center justify-center text-[var(--color-ink-dim)]">
                       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
                         <circle cx="12" cy="12" r="3" />
@@ -106,25 +119,51 @@ export function PhoneEditor({ preset, items, sizes, data, onDone, onRemove }) {
         </>
       )}
 
-      <Sheet open={!!preview} onClose={() => setPreview(null)} title={preview ? ALL[preview].name : ''}>
+      <Sheet open={!!preview} onClose={() => setPreview(null)} title={preview ? ALL[preview.base].name : ''}>
         {preview && (
           <div>
             <Skeleton tall />
             <div className="pointer-events-none my-3 grid grid-cols-2 gap-3">
               {(() => {
-                const { Component, half } = ALL[preview]
+                const { Component, half } = ALL[preview.base]
                 return (
                   <div className={half ? 'min-w-0' : 'col-span-2 min-w-0'}>
-                    <Component data={data} size={sizes[preview] || 'm'} width={1} hasTasks={hasTasks} />
+                    <Component id={preview.id} data={data} size={preview.size} width={1} hasTasks={hasTasks} />
                   </div>
                 )
               })()}
             </div>
             <Skeleton />
+            {/* size and options can be chosen here, before the widget is added */}
+            <div className="mt-5">
+              {ALL[preview.base].sizes && (
+                <div className="mb-5">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-[var(--color-ink-faint)]">Größe</p>
+                  <div role="group" aria-label="Größe" className="flex w-fit gap-1 rounded-full bg-[var(--color-surface-2)] p-1">
+                    {[
+                      ['s', 'Klein'],
+                      ['m', 'Mittel'],
+                      ['l', 'Groß'],
+                    ].map(([key, text]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        aria-pressed={preview.size === key}
+                        onClick={() => setPreview({ ...preview, size: key })}
+                        className={`min-h-9 rounded-full px-4 text-sm font-bold transition-colors ${preview.size === key ? 'bg-[var(--color-accent)] text-black' : 'text-[var(--color-ink-faint)]'}`}
+                      >
+                        {text}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {ALL[preview.base].fields && <SettingsFields id={preview.id} />}
+            </div>
             <button
               type="button"
               onClick={() => {
-                setPhoneItems([...shown, preview])
+                addWidget(preview.base, preview)
                 setPreview(null)
               }}
               className="mt-5 min-h-12 w-full rounded-full bg-[var(--color-accent)] text-sm font-bold text-black"
@@ -156,8 +195,8 @@ function scrollParent(el) {
   return document.scrollingElement
 }
 
-function Row({ id, index, size, data, hasTasks, onMove, onRemove }) {
-  const { name, sizes, half, Component } = ALL[id]
+function Row({ id, index, size, data, hasTasks, onMove, onRemove, onConfigure }) {
+  const { name, sizes, half, Component } = defOf(id)
   const row = useRef(null)
   const body = useRef(null)
   const handle = useRef(null)
@@ -338,7 +377,7 @@ function Row({ id, index, size, data, hasTasks, onMove, onRemove }) {
         className={`relative px-2 pt-2 transition-transform duration-150 ${lifted ? 'scale-[1.02]' : ''} ${half ? 'w-[calc(50%-0.375rem)]' : ''}`}
       >
         <div className="pointer-events-none">
-          <Component data={data} size={size} width={1} hasTasks={hasTasks} />
+          <Component id={id} data={data} size={size} width={1} hasTasks={hasTasks} />
         </div>
         <button
           type="button"
@@ -364,8 +403,9 @@ function Row({ id, index, size, data, hasTasks, onMove, onRemove }) {
           ⠿
         </button>
       </div>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
       {sizes && (
-        <div role="group" aria-label={`Größe von ${name}`} className="mt-2 flex w-fit gap-1 rounded-full bg-[var(--color-surface-2)] p-1">
+        <div role="group" aria-label={`Größe von ${name}`} className="flex w-fit gap-1 rounded-full bg-[var(--color-surface-2)] p-1">
           {[
             ['s', 'Klein'],
             ['m', 'Mittel'],
@@ -383,6 +423,13 @@ function Row({ id, index, size, data, hasTasks, onMove, onRemove }) {
           ))}
         </div>
       )}
+      {isConfigurable(id) && (
+        <button type="button" onClick={() => onConfigure?.(id)} className="flex min-h-10 items-center gap-2 rounded-full bg-[var(--color-surface-2)] px-4 text-xs font-bold text-[var(--color-ink-dim)]">
+          <GearIcon />
+          Einstellen
+        </button>
+      )}
+      </div>
     </div>
   )
 }

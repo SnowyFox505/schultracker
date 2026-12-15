@@ -3,8 +3,12 @@ export const CHANGELOG = [
   {
     version: '4.20.1',
     date: '15.12.2026',
-    title: 'Probe-Rechner, Navigation und Verschieben am Handy',
+    title: 'Noten-Widgets, Probe-Rechner und Verschieben am Handy',
     items: [
+      { heading: 'Noten auf der Startseite' },
+      'Neue Widgets: Notenschnitt, Fach-Schnitt, Letzte Noten, Fächer im Überblick und „Neue Note“ zum schnellen Eintragen, jeweils in Klein, Mittel und Groß',
+      'Jedes Noten-Widget hat eigene Einstellungen (Fach, Zeitraum, Darstellung als Ring, Zahl oder Balken) und kann mehrfach vorkommen, zum Beispiel Mathe und Englisch nebeneinander',
+      'Am Handy siehst du beim Dazuholen in der Vorschau, wie ein Widget aussieht, und stellst Größe und Optionen schon vor dem Hinzufügen ein',
       { heading: 'Probe-Rechner' },
       'Jede Probe-Note wird nach dem Eintragen zu einem kleinen Kästchen, das Ergebnis „Du brauchst mindestens eine …“ steht groß da, und es leuchtet nur noch die gewählte Art',
       { heading: 'Startseite und Navigation' },

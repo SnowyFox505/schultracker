@@ -69,7 +69,14 @@ export function average(list) {
   return w > 0 ? sum / w : null
 }
 
-export const fmt = (v, system = SYSTEMS.note) =>
+// Wort zum Durchschnitt, nur bei Noten (1 bis 6).
+export function gradeWord(v, system) {
+  if (v == null || system.id !== 'note') return ''
+  const r = Math.round(v)
+  return ['', 'sehr gut', 'gut', 'befriedigend', 'ausreichend', 'mangelhaft', 'ungenügend'][Math.min(6, Math.max(1, r))]
+}
+
+export const fmt =(v, system = SYSTEMS.note) =>
   v == null ? '–' : system.id === 'punkte' ? (Math.round(v * 10) / 10).toString().replace('.', ',') : v.toFixed(2).replace('.', ',')
 
 // 0 (schlecht) bis 1 (sehr gut), unabhängig vom System.

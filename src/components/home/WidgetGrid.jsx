@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { WIDGETS } from './widgets'
+import { widgetDef, isConfigurable } from './widgets'
 import { GAP, SIZES, arrange, columnsFor, moveItem, placeIn } from '../../lib/homeLayout'
 
 const SIZE_NAMES = { s: 'Klein', m: 'Mittel', l: 'Groß' }
@@ -14,7 +14,7 @@ function scrollParent(el) {
 
 // Places the widgets of a layout in columns. With `editing`, they can be dragged by their title bar,
 // resized and removed; every change is handed to `onChange` as a complete layout.
-export default function WidgetGrid({ layout, data, editing = false, onChange, onWidth }) {
+export default function WidgetGrid({ layout, data, editing = false, onChange, onWidth, onConfigure }) {
   const box = useRef(null)
   const nodes = useRef(new Map())
   const [width, setWidth] = useState(0)
@@ -22,7 +22,7 @@ export default function WidgetGrid({ layout, data, editing = false, onChange, on
   const [drag, setDrag] = useState(null) // { id, left, top, items }
   const session = useRef(null)
 
-  const items = layout.items.filter((i) => WIDGETS[i.id])
+  const items = layout.items.filter((i) => widgetDef(i.id))
   const ids = items.map((i) => i.id).join()
   const cols = columnsFor(width || 1200, layout.cols)
   const colWidth = width ? (width - GAP * (cols - 1)) / cols : 0
@@ -127,7 +127,7 @@ export default function WidgetGrid({ layout, data, editing = false, onChange, on
     session.current = null
     setDrag(null)
     // widgets this version doesn't know (from a newer one) are kept at the end
-    if (!cancelled && s.next) change([...s.next, ...layout.items.filter((i) => !WIDGETS[i.id])])
+    if (!cancelled && s.next) change([...s.next, ...layout.items.filter((i) => !widgetDef(i.id))])
   }
 
   // arrow keys on the title bar do the same as dragging
@@ -157,7 +157,7 @@ export default function WidgetGrid({ layout, data, editing = false, onChange, on
   return (
     <div ref={box} className="relative w-full" style={{ height: Math.max(height, 0), opacity: measured || !items.length ? 1 : 0 }}>
       {items.map((it) => {
-        const { Component, name, sizes } = WIDGETS[it.id]
+        const { Component, name, sizes } = widgetDef(it.id)
         const at = pos[it.id]
         const dragging = drag?.id === it.id
         const w = at.w * colWidth + (at.w - 1) * GAP
@@ -215,6 +215,16 @@ export default function WidgetGrid({ layout, data, editing = false, onChange, on
                         onChange={(n) => patch(it.id, { w: n })}
                       />
                     )}
+                    {onConfigure && isConfigurable(it.id) && (
+                      <button
+                        type="button"
+                        onClick={() => onConfigure(it.id)}
+                        aria-label={`${name} einstellen`}
+                        className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-surface-2)] text-[var(--color-ink-dim)]"
+                      >
+                        <GearIcon />
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => change(layout.items.filter((i) => i.id !== it.id))}
@@ -227,7 +237,7 @@ export default function WidgetGrid({ layout, data, editing = false, onChange, on
                 )}
                 {/* while editing, taps must not follow links or tick things off */}
                 <div inert={editing} className="flow-root">
-                  <Component data={data} size={it.size} width={at.w} hasTasks={hasTasks} />
+                  <Component id={it.id} data={data} size={it.size} width={at.w} hasTasks={hasTasks} />
                 </div>
               </div>
             </div>
@@ -235,6 +245,16 @@ export default function WidgetGrid({ layout, data, editing = false, onChange, on
         )
       })}
     </div>
+  )
+}
+
+export function GearIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+      <circle cx="15" cy="7" r="2" />
+      <circle cx="9" cy="17" r="2" />
+    </svg>
   )
 }
 

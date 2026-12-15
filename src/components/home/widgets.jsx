@@ -11,6 +11,8 @@ import { WeekPlan, Calendar } from './planWidgets'
 import { daysUntil, progress } from '../../lib/projects'
 import { isoDay } from '../../lib/useHomeData'
 import { TILE, PRESS } from '../../lib/tile'
+import { baseId } from '../../lib/homeLayout'
+import { GRADE_WIDGETS } from './gradeWidgets'
 
 // A single line: what the small size of several widgets looks like.
 function Slim({ title, value, to, color }) {
@@ -583,4 +585,10 @@ export const WIDGETS = {
   clock: { name: 'Uhr', hint: 'Große Uhrzeit mit Datum', Component: Clock, sizes: true },
   notes: { name: 'Letzte Notizen', hint: 'Deine neuesten Notizen', Component: Notes, sizes: true },
   shortcuts: { name: 'Verknüpfungen', hint: 'Knöpfe zu allen Bereichen', Component: Shortcuts, sizes: true },
+  ...GRADE_WIDGETS,
 }
+
+// Widgets that can be added several times have ids like "gradesubject:ab12": the part before the colon names the kind.
+export const widgetDef = (id) => WIDGETS[baseId(id)]
+// Widgets with their own settings window.
+export const isConfigurable = (id) => Boolean(widgetDef(id)?.fields)

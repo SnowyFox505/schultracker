@@ -1,21 +1,28 @@
 // Newest first. Add an entry (and bump package.json's version) with every production deploy.
 export const CHANGELOG = [
   {
-    version: '4.20.2',
+    version: '4.20.1',
     date: '15.12.2026',
-    title: 'Noten und Notenschnitt',
+    title: 'Probe-Rechner, Navigation und Verschieben am Handy',
     items: [
-      { heading: 'Noten' },
-      'Neuer Bereich „Noten“: Note eintragen in drei Taps, Schnitt pro Fach, pro Halbjahr und fürs ganze Schuljahr, mit Ring und Fächer-Karten. Die neueste Note steht immer direkt neben „Neue Note“',
-      'Noten (1 bis 6) oder Punkte (0 bis 15), beim Einrichten wählbar und später änderbar',
-      'Eigene Arten wie Schulaufgabe, Test oder Referat mit eigenem Namen und eigener Gewichtung; auch die Standardarten lassen sich umbenennen oder löschen',
-      'Datum, Halbjahr und Notiz sind optional; die Seite merkt sich, wo du zuletzt warst',
       { heading: 'Probe-Rechner' },
-      'Probe-Noten ausprobieren, ohne etwas zu speichern: jede Probe wird zu einem kleinen Kästchen, und du siehst groß, welche Note du für deinen Wunsch-Schnitt brauchst',
+      'Jede Probe-Note wird nach dem Eintragen zu einem kleinen Kästchen, das Ergebnis „Du brauchst mindestens eine …“ steht groß da, und es leuchtet nur noch die gewählte Art',
       { heading: 'Startseite und Navigation' },
       'Startseite am Handy anpassen: Verschieben ist neu gebaut. Am Griff ziehen geht sofort, ein Feld gedrückt halten hebt es an, die Seite scrollt am Rand mit, und verdrängte Felder gleiten an ihren Platz',
       'Noten haben jetzt einen festen Platz in der unteren Leiste am Handy; Notizen findest du auf der Startseite und in den Einstellungen',
       'Einstellungen aufgeräumt: Bubble und „Deine Bereiche“ stehen nur noch dort, wo sie gebraucht werden',
+    ],
+  },
+  {
+    version: '4.20.0',
+    date: '15.12.2026',
+    title: 'Noten und Notenschnitt',
+    items: [
+      'Neuer Bereich „Noten“: Note eintragen in drei Taps, Schnitt pro Fach, pro Halbjahr und fürs ganze Schuljahr, mit Ring und Fächer-Karten. Die neueste Note steht immer direkt neben „Neue Note“',
+      'Probe-Rechner: Probe-Noten ausprobieren, ohne etwas zu speichern, und sehen, welche Note du für deinen Wunsch-Schnitt brauchst',
+      'Noten (1 bis 6) oder Punkte (0 bis 15), beim Einrichten wählbar und später änderbar',
+      'Eigene Arten wie Schulaufgabe, Test oder Referat mit eigenem Namen und eigener Gewichtung; auch die Standardarten lassen sich umbenennen oder löschen',
+      'Datum, Halbjahr und Notiz sind optional; die Seite merkt sich, wo du zuletzt warst',
     ],
   },
   {

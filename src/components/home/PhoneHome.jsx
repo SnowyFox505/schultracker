@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
-import { Reorder, useDragControls } from 'framer-motion'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Sheet from '../Sheet'
 import { WIDGETS } from './widgets'
 import { PHONE_WIDGETS } from './phoneWidgets'
@@ -74,11 +73,11 @@ export function PhoneEditor({ preset, items, sizes, data, onDone, onRemove }) {
         <>
           <p className="mb-3 px-1 text-xs text-[var(--color-ink-faint)]">Zum Verschieben das Feld gedrückt halten und ziehen, oder am Griff. Kleine Felder stehen im echten Layout nebeneinander, wenn sie aufeinander folgen.</p>
           {shown.length === 0 && <p className="mb-3 text-sm text-[var(--color-ink-dim)]">Noch nichts drauf. Hol dir unten etwas dazu.</p>}
-          <Reorder.Group axis="y" values={shown} onReorder={setPhoneItems} className="flex flex-col gap-4">
-            {shown.map((id) => (
-              <Row key={id} id={id} size={sizes[id] || 'm'} data={data} hasTasks={hasTasks} onMove={move} onRemove={onRemove} />
+          <div className="flex flex-col gap-4">
+            {shown.map((id, index) => (
+              <Row key={id} id={id} index={index} size={sizes[id] || 'm'} data={data} hasTasks={hasTasks} onMove={move} onRemove={onRemove} />
             ))}
-          </Reorder.Group>
+          </div>
 
           {missing.length > 0 && (
             <>
@@ -146,57 +145,183 @@ function Skeleton({ tall }) {
   )
 }
 
-function Row({ id, size, data, hasTasks, onMove, onRemove }) {
-  const controls = useDragControls()
-  const { name, sizes, half, Component } = ALL[id]
+// Own drag instead of a drag library: on iPhone the library lost the touch to the page scroll. Here the
+// handle swallows the touch right at the start (touchstart, not passive), and holding a widget for a moment
+// lifts it before the finger moves. The dragged widget follows the finger by absolute position, so it stays
+// right under it even while the list reorders or scrolls.
+function scrollParent(el) {
+  for (let n = el.parentElement; n; n = n.parentElement) {
+    if (/(auto|scroll)/.test(getComputedStyle(n).overflowY) && n.scrollHeight > n.clientHeight) return n
+  }
+  return document.scrollingElement
+}
 
-  // Touch and hold anywhere on the widget lifts it (like on the home screen); the handle drags at once.
+function Row({ id, index, size, data, hasTasks, onMove, onRemove }) {
+  const { name, sizes, half, Component } = ALL[id]
+  const row = useRef(null)
   const body = useRef(null)
-  const hold = useRef({ timer: 0, active: false, x: 0, y: 0 })
+  const handle = useRef(null)
+  const d = useRef({ on: false, grab: 0, y: 0, timer: 0, raf: 0, swapping: false, scroller: null, sx: 0, sy: 0 })
+  const latest = useRef({})
+  latest.current = { id, onMove }
   const [lifted, setLifted] = useState(false)
-  useEffect(() => {
-    const el = body.current
-    // once lifted, the finger must move the widget and not the page
-    const stop = (e) => hold.current.active && e.cancelable && e.preventDefault()
-    el.addEventListener('touchmove', stop, { passive: false })
-    return () => el.removeEventListener('touchmove', stop)
-  }, [])
-  const release = () => {
-    clearTimeout(hold.current.timer)
-    hold.current.active = false
+
+  // after a swap the row sits at its new natural place: put it back under the finger
+  useLayoutEffect(() => {
+    d.current.swapping = false
+    if (d.current.on) place()
+  }, [index]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  function place() {
+    const el = row.current
+    const s = d.current
+    el.style.transform = ''
+    const top = el.getBoundingClientRect().top
+    el.style.transform = `translateY(${s.y - s.grab - top}px) scale(1.03)`
+  }
+
+  function check() {
+    const el = row.current
+    const s = d.current
+    if (s.swapping) return
+    const r = el.getBoundingClientRect()
+    const mid = r.top + r.height / 2
+    const next = el.nextElementSibling
+    const prev = el.previousElementSibling
+    if (next) {
+      const n = next.getBoundingClientRect()
+      if (mid > n.top + n.height / 2) {
+        s.swapping = true
+        latest.current.onMove(latest.current.id, 1)
+        return
+      }
+    }
+    if (prev) {
+      const n = prev.getBoundingClientRect()
+      if (mid < n.top + n.height / 2) {
+        s.swapping = true
+        latest.current.onMove(latest.current.id, -1)
+      }
+    }
+  }
+
+  function loop() {
+    const s = d.current
+    if (!s.on) return
+    const sc = s.scroller
+    if (sc) {
+      if (s.y < 110) sc.scrollTop -= 10
+      else if (s.y > window.innerHeight - 130) sc.scrollTop += 10
+    }
+    place()
+    check()
+    s.raf = requestAnimationFrame(loop)
+  }
+
+  function begin(y) {
+    const el = row.current
+    const s = d.current
+    clearTimeout(s.timer)
+    s.on = true
+    s.grab = y - el.getBoundingClientRect().top
+    s.y = y
+    s.scroller = scrollParent(el)
+    el.style.transition = 'none'
+    el.style.zIndex = '20'
+    el.style.boxShadow = '0 18px 40px rgba(0,0,0,0.45)'
+    setLifted(true)
+    place()
+    cancelAnimationFrame(s.raf)
+    s.raf = requestAnimationFrame(loop)
+  }
+
+  function drag(y) {
+    d.current.y = y
+    place()
+    check()
+  }
+
+  function end() {
+    const el = row.current
+    const s = d.current
+    clearTimeout(s.timer)
+    cancelAnimationFrame(s.raf)
+    if (!s.on) return
+    s.on = false
     setLifted(false)
+    el.style.transition = 'transform 170ms ease, box-shadow 170ms ease'
+    el.style.transform = ''
+    el.style.boxShadow = ''
+    setTimeout(() => {
+      if (!d.current.on) {
+        el.style.transition = ''
+        el.style.zIndex = ''
+      }
+    }, 200)
   }
-  const press = (e) => {
-    if (e.pointerType !== 'touch' || e.target.closest('button')) return
-    const h = hold.current
-    h.x = e.clientX
-    h.y = e.clientY
-    h.timer = setTimeout(() => {
-      h.active = true
-      setLifted(true)
-      controls.start(e)
-    }, 280)
-  }
-  const move = (e) => {
-    const h = hold.current
-    if (!h.active && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 8) clearTimeout(h.timer)
-  }
+
+  useEffect(() => {
+    const h = handle.current
+    const b = body.current
+    const s = d.current
+    const cleanups = []
+    const on = (el, type, fn, opts) => {
+      el.addEventListener(type, fn, opts)
+      cleanups.push(() => el.removeEventListener(type, fn, opts))
+    }
+    const yOf = (e) => e.touches[0]?.clientY ?? e.changedTouches[0].clientY
+
+    // handle: grabs at once, the page never gets this touch
+    on(h, 'touchstart', (e) => { e.preventDefault(); begin(yOf(e)) }, { passive: false })
+    on(h, 'touchmove', (e) => { e.preventDefault(); if (s.on) drag(yOf(e)) }, { passive: false })
+    on(h, 'touchend', end)
+    on(h, 'touchcancel', end)
+    // the same for a mouse (desktop preview)
+    on(h, 'mousedown', (e) => {
+      e.preventDefault()
+      begin(e.clientY)
+      const mv = (ev) => drag(ev.clientY)
+      const up = () => {
+        window.removeEventListener('mousemove', mv)
+        window.removeEventListener('mouseup', up)
+        end()
+      }
+      window.addEventListener('mousemove', mv)
+      window.addEventListener('mouseup', up)
+    })
+
+    // body: scrolls normally; holding still for a moment lifts it
+    on(b, 'touchstart', (e) => {
+      if (e.target.closest('button')) return
+      s.sx = e.touches[0].clientX
+      s.sy = e.touches[0].clientY
+      clearTimeout(s.timer)
+      s.timer = setTimeout(() => begin(s.sy), 280)
+    }, { passive: true })
+    on(b, 'touchmove', (e) => {
+      const t = e.touches[0]
+      if (s.on) {
+        if (e.cancelable) e.preventDefault()
+        drag(t.clientY)
+      } else if (Math.hypot(t.clientX - s.sx, t.clientY - s.sy) > 8) {
+        clearTimeout(s.timer)
+      } else {
+        s.sy = t.clientY
+      }
+    }, { passive: false })
+    on(b, 'touchend', end)
+    on(b, 'touchcancel', end)
+    return () => {
+      cleanups.forEach((fn) => fn())
+      clearTimeout(s.timer)
+      cancelAnimationFrame(s.raf)
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <Reorder.Item
-      value={id}
-      dragListener={false}
-      dragControls={controls}
-      whileDrag={{ scale: 1.03, zIndex: 20, boxShadow: '0 18px 40px rgba(0,0,0,0.45)' }}
-      transition={{ type: 'spring', stiffness: 500, damping: 38 }}
-      className="relative select-none rounded-3xl"
-    >
+    <div ref={row} data-row={id} className="relative select-none rounded-3xl" style={{ WebkitTouchCallout: 'none' }}>
       <div
         ref={body}
-        onPointerDown={press}
-        onPointerMove={move}
-        onPointerUp={release}
-        onPointerCancel={release}
         onContextMenu={(e) => e.preventDefault()}
         style={{ WebkitTouchCallout: 'none', WebkitUserSelect: 'none' }}
         className={`relative px-2 pt-2 transition-transform duration-150 ${lifted ? 'scale-[1.02]' : ''} ${half ? 'w-[calc(50%-0.375rem)]' : ''}`}
@@ -212,18 +337,18 @@ function Row({ id, size, data, hasTasks, onMove, onRemove }) {
         >
           −
         </button>
-        {/* only the handle drags, so the page can still be scrolled everywhere else */}
+        {/* the handle drags at once; anywhere else a short hold lifts the widget, a swipe scrolls the page */}
         <button
+          ref={handle}
           type="button"
           aria-label={`${name} verschieben`}
-          onPointerDown={(e) => controls.start(e)}
           onKeyDown={(e) => {
             const step = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0
             if (!step) return
             e.preventDefault()
             onMove(id, step)
           }}
-          className="absolute right-0 top-0 flex h-9 w-11 cursor-grab touch-none items-center justify-center rounded-full bg-[var(--color-surface-2)] text-lg text-[var(--color-ink-dim)] shadow-lg ring-1 ring-white/10"
+          className="absolute right-0 top-0 flex h-11 w-14 cursor-grab touch-none items-center justify-center rounded-full bg-[var(--color-surface-2)] text-lg text-[var(--color-ink-dim)] shadow-lg ring-1 ring-white/10"
         >
           ⠿
         </button>
@@ -247,6 +372,6 @@ function Row({ id, size, data, hasTasks, onMove, onRemove }) {
           ))}
         </div>
       )}
-    </Reorder.Item>
+    </div>
   )
 }

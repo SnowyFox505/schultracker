@@ -1,6 +1,17 @@
 // Newest first. Add an entry (and bump package.json's version) with every production deploy.
 export const CHANGELOG = [
   {
+    version: '4.20.1',
+    date: '15.12.2026',
+    title: 'Noten feiner, Verschieben am Handy neu',
+    items: [
+      'Startseite am Handy anpassen: Verschieben ist neu gebaut. Am Griff ziehen geht sofort, ein Feld gedrückt halten hebt es an, und die Seite scrollt am Rand mit',
+      'Noten haben jetzt einen festen Platz in der unteren Leiste; Notizen findest du auf der Startseite und in den Einstellungen',
+      'Probe-Rechner: jede Probe wird nach dem Eintragen zu einem kleinen Kästchen, das Ergebnis „Du brauchst mindestens eine …“ steht groß da, und es leuchtet nur noch die gewählte Art',
+      'Einstellungen: die Bereiche stehen wieder symmetrisch',
+    ],
+  },
+  {
     version: '4.20.0',
     date: '15.12.2026',
     title: 'Noten und Notenschnitt',

@@ -8,7 +8,7 @@ import { WIDGETS } from './widgets'
 import PageTransition from '../PageTransition'
 import ActionToast from '../ActionToast'
 import Sheet from '../Sheet'
-import { TaskIcon, ClockIcon, GridIcon, GradesIcon, ProjectIcon } from '../navIcons'
+import { TaskIcon, ClockIcon, GridIcon, NoteIcon, ProjectIcon } from '../navIcons'
 import { useAuth } from '../../context/AuthContext'
 import { useFeedback } from '../../lib/useFeedback'
 import { useMediaQuery } from '../../lib/useMediaQuery'
@@ -297,11 +297,11 @@ function Classic({ data }) {
           )}
         </Section>
 
-        <Link to="/noten" className={`mt-2.5 flex items-center gap-3 p-3.5 text-[15px] font-semibold md:hidden ${TILE} ${PRESS}`}>
+        <Link to="/notizen" className={`mt-2.5 flex items-center gap-3 p-3.5 text-[15px] font-semibold md:hidden ${TILE} ${PRESS}`}>
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#6ee7a126] text-[#6ee7a1]">
-            <GradesIcon />
+            <NoteIcon />
           </span>
-          <span className="flex-1">Noten</span>
+          <span className="flex-1">Notizen</span>
           <span aria-hidden="true" className="text-[var(--color-ink-faint)]">›</span>
         </Link>
 
